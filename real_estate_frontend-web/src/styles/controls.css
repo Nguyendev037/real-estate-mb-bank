@@ -1,0 +1,373 @@
+/* Nút, ô nhập, nhãn và chip dùng chung. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h);
+  padding: 0 var(--sp-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--c-ink);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  text-align: center;
+  white-space: nowrap;
+}
+.button svg {
+  width: 18px;
+  height: 18px;
+}
+.button-primary {
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+}
+.button-primary:active {
+  background: var(--c-brand-active);
+}
+.button-secondary {
+  border-color: var(--c-line-strong);
+  background: var(--c-bg);
+}
+.button-ink {
+  background: var(--c-ink);
+  color: var(--c-on-night);
+}
+.button-quiet {
+  color: var(--c-brand-ink);
+}
+.button-danger {
+  border-color: var(--c-line-strong);
+  background: var(--c-bg);
+  color: var(--c-danger);
+}
+.button-danger-solid {
+  background: var(--c-danger);
+  color: var(--c-on-brand);
+}
+.button-small {
+  min-height: var(--control-h-sm);
+  padding-inline: var(--sp-4);
+  font-size: var(--fs-sm);
+}
+.button.full {
+  width: 100%;
+}
+.button:disabled {
+  border-color: transparent;
+  background: var(--c-bg-sunken);
+  color: var(--c-ink-3);
+  cursor: not-allowed;
+}
+.button[aria-busy="true"]:disabled {
+  cursor: progress;
+}
+@media (hover: hover) {
+  .button-primary:hover:not(:disabled) {
+    background: var(--c-brand-hover);
+  }
+  .button-secondary:hover:not(:disabled),
+  .button-danger:hover:not(:disabled) {
+    border-color: currentColor;
+  }
+  .button-ink:hover:not(:disabled) {
+    background: var(--c-ink-2);
+  }
+  .button-quiet:hover:not(:disabled) {
+    background: var(--c-brand-soft);
+  }
+  .button-danger-solid:hover:not(:disabled) {
+    background: var(--c-danger-hover);
+  }
+}
+
+.icon-button {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+}
+.icon-button svg {
+  width: 22px;
+  height: 22px;
+}
+@media (hover: hover) {
+  .icon-button:hover {
+    background: var(--c-bg-sunken);
+  }
+}
+
+/* Liên kết trong chữ và liên kết hành động. */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-brand-ink);
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+  text-decoration-color: var(--c-brand-line);
+  text-underline-offset: 0.25em;
+}
+.text-link svg {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .text-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+button.back-link,
+button.text-link {
+  padding-block: 0;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--control-h-sm);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.back-link svg {
+  width: 18px;
+  height: 18px;
+}
+@media (hover: hover) {
+  .back-link:hover {
+    color: var(--c-ink);
+  }
+}
+
+/* Nét gạch nhận diện: đã hiểu, đã khớp hoặc đang ở đây. */
+.mark {
+  text-decoration: underline;
+  text-decoration-color: var(--c-brand);
+  text-decoration-thickness: var(--mark-w);
+  text-underline-offset: var(--mark-gap);
+  text-decoration-skip-ink: none;
+}
+
+/* Ô nhập. */
+:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-h);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-sm);
+  background-color: var(--c-bg);
+  color: var(--c-ink);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-snug);
+}
+:where(select) {
+  appearance: none;
+  padding-right: var(--sp-10);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%234a4f5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right var(--sp-3) center;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+:where(textarea) {
+  resize: vertical;
+}
+::placeholder {
+  color: var(--c-ink-3);
+  opacity: 1;
+}
+:where(input, select, textarea):focus-visible {
+  border-color: var(--c-focus);
+  outline-width: 2px;
+  outline-offset: 0;
+}
+:where(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--c-danger);
+}
+:where(input, select, textarea):disabled {
+  border-color: var(--c-line);
+  background-color: var(--c-bg-subtle);
+  color: var(--c-ink-3);
+  cursor: not-allowed;
+}
+.field {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.field legend {
+  margin-bottom: var(--sp-2);
+  padding: 0;
+}
+.field-hint {
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+/* Chip lựa chọn và chip đã hiểu. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+  text-align: left;
+}
+.chip svg {
+  width: 16px;
+  height: 16px;
+}
+.chip[aria-pressed="true"],
+.chip.is-on {
+  border-color: var(--c-brand);
+  background: var(--c-brand-soft);
+  color: var(--c-brand-ink);
+  font-weight: var(--fw-semibold);
+}
+@media (hover: hover) {
+  .chip:not(.is-static):hover {
+    border-color: var(--c-ink);
+  }
+  .chip[aria-pressed="true"]:hover,
+  .chip.is-on:hover {
+    border-color: var(--c-brand-ink);
+  }
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* Nhóm chọn một. */
+.chip.is-static {
+  min-height: 0;
+  padding: 3px var(--sp-2);
+  border: 0;
+  border-radius: var(--r-xs);
+  background: var(--c-bg-sunken);
+}
+.segmented {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--r-sm);
+  background: var(--c-bg-sunken);
+}
+.segmented button {
+  flex: 1;
+  min-height: 42px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--c-bg);
+  color: var(--c-ink);
+  box-shadow: var(--sh-1);
+}
+
+/* Trạng thái tin: luôn có icon và chữ. */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 3px var(--sp-2);
+  border-radius: var(--r-xs);
+  background: var(--c-bg-sunken);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  white-space: nowrap;
+}
+.status-badge svg {
+  width: 15px;
+  height: 15px;
+}
+.status-badge.is-ok {
+  background: var(--c-ok-soft);
+  color: var(--c-ok);
+}
+.status-badge.is-warn {
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
+}
+.status-badge.is-info {
+  background: var(--c-info-soft);
+  color: var(--c-info);
+}
+.status-badge.is-danger {
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+
+/* Phân trang dùng chung cho mọi danh sách. */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-1);
+  margin-top: var(--sp-10);
+}
+.pagination > * {
+  display: grid;
+  place-items: center;
+  min-width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+.pagination [aria-current="page"] {
+  background: var(--c-ink);
+  color: var(--c-on-night);
+}
+.pagination .is-disabled {
+  color: var(--c-line-strong);
+}
+.pagination svg {
+  width: 20px;
+  height: 20px;
+}
+@media (hover: hover) {
+  .pagination a:hover:not([aria-current="page"]) {
+    background: var(--c-bg-sunken);
+  }
+}

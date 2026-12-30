@@ -23,24 +23,54 @@ export function PropertyChat({ propertyId, partnerId, partnerName, propertyTitle
     const target = dialog.current?.querySelector<HTMLTextAreaElement>("textarea:not(:disabled)") || dialog.current;
     target?.focus({ preventScroll: true });
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); close(); }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
     };
     window.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("keydown", escape);
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
+        previousFocus.focus({ preventScroll: true });
     };
   }, [open, close]);
 
-  return <>
-    <button type="button" className="button button-secondary full" disabled={disabled}
-      aria-expanded={open} aria-controls={dialogId} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-      <MessageCircle aria-hidden="true" /> Mở tin nhắn
-    </button>
-    {createPortal(<div ref={dialog} id={dialogId} className="property-chat-dialog" role="dialog"
-      aria-label={`Nhắn tin với ${partnerName || "người đăng tin"}`} tabIndex={-1} hidden={!open} inert={!open}>
-      <ConversationPanel propertyId={propertyId} partnerId={partnerId} partnerName={partnerName}
-        propertyTitle={propertyTitle} active={open} onClose={close} />
-    </div>, document.body)}
-  </>;
+  return (
+    <>
+      <button
+        type="button"
+        className="button button-primary full"
+        disabled={disabled}
+        aria-expanded={open}
+        aria-controls={dialogId}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        <MessageCircle aria-hidden="true" /> Nhắn người đăng
+      </button>
+      {createPortal(
+        <div
+          ref={dialog}
+          id={dialogId}
+          className="property-chat-dialog"
+          role="dialog"
+          aria-label={`Nhắn tin với ${partnerName || "người đăng tin"}`}
+          tabIndex={-1}
+          hidden={!open}
+          inert={!open}
+        >
+          <ConversationPanel
+            propertyId={propertyId}
+            partnerId={partnerId}
+            partnerName={partnerName}
+            propertyTitle={propertyTitle}
+            active={open}
+            onClose={close}
+          />
+        </div>,
+        document.body,
+      )}
+    </>
+  );
 }

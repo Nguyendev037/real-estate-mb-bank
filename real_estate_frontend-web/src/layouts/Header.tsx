@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bookmark, ChevronDown, CircleUserRound, Menu } from "lucide-react";
+import { Bookmark, CircleUserRound, Menu, MessageCircleQuestion, X } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { Link, NavLink } from "../components/ui/Navigation";
 import { accountApi } from "../services/api/account/accountApi";
@@ -9,6 +9,7 @@ import { Logo } from "../components/brand/Logo";
 import { useAuthenticated } from "../hooks/useAuthenticated";
 import type { UserProfile } from "../types";
 import { ChatNotifications } from "../features/live-chat/ChatNotifications";
+import { useAssistant } from "../features/assistant/context";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -18,7 +19,8 @@ export function Header() {
   } | null>(null);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState("");
   const [profileVersion, setProfileVersion] = useState(0);
-  const propertyMenu = useRef<HTMLDetailsElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const assistant = useAssistant();
   const authenticated = useAuthenticated();
   const location = useLocation();
   const propertyType = new URLSearchParams(location.search).get("typeId");
@@ -27,8 +29,18 @@ export function Header() {
 
   function closeNavigation() {
     setOpen(false);
-    propertyMenu.current?.removeAttribute("open");
   }
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
 
   useEffect(() => {
     const refresh = () => setProfileVersion((version) => version + 1);
@@ -63,47 +75,26 @@ export function Header() {
     <header className="site-header">
       <div className="header-inner">
         <Logo />
-        <button
-          className="icon-button menu-button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-label="Mở menu"
-        >
-          <Menu />
-        </button>
-        <nav
-          className={open ? "main-nav is-open" : "main-nav"}
-          aria-label="Điều hướng chính"
-        >
-          <details className="property-nav-menu" ref={propertyMenu}>
-            <summary className={location.pathname === "/properties" ? "active" : ""}>
-              Bất động sản <ChevronDown />
-            </summary>
-            <div className="property-nav-submenu">
-              <Link
-                className={propertyType === "1" ? "active" : ""}
-                to="/properties?typeId=1"
-                onClick={closeNavigation}
-              >
-                Mua bán
-              </Link>
-              <Link
-                className={propertyType === "2" ? "active" : ""}
-                to="/properties?typeId=2"
-                onClick={closeNavigation}
-              >
-                Cho thuê
-              </Link>
-            </div>
-          </details>
-          <NavLink to="/seller/post" onClick={closeNavigation}>Đăng tin</NavLink>
+        <nav id="main-nav" className={open ? "main-nav is-open" : "main-nav"} aria-label="Điều hướng chính">
+          {[["1", "Mua"], ["2", "Thuê"]].map(([type, label]) => {
+            const active = location.pathname === "/properties" && propertyType === type;
+            return (
+              <Link key={type} to={`/properties?typeId=${type}`} className={active ? "active" : undefined}
+                aria-current={active ? "page" : undefined} onClick={closeNavigation}>{label}</Link>
+            );
+          })}
+          <NavLink to="/seller/overview" onClick={closeNavigation}>Người bán</NavLink>
           <NavLink to="/faq" onClick={closeNavigation}>Hỗ trợ</NavLink>
         </nav>
         <div className="header-actions">
+          <button type="button" className="button button-small button-secondary ask-button"
+            aria-expanded={assistant.isOpen} onClick={() => assistant.ask()}>
+            <MessageCircleQuestion aria-hidden="true" /> Hỏi trợ lý AI
+          </button>
+          <NavLink className="icon-button saved-link" to="/saved" aria-label="Tin đã lưu" title="Tin đã lưu">
+            <Bookmark aria-hidden="true" />
+          </NavLink>
           <ChatNotifications />
-          <Link className="icon-button" to="/saved" aria-label="Tin đã lưu">
-            <Bookmark />
-          </Link>
           {authenticated ? (
             <Link
               className="account-link"
@@ -113,26 +104,21 @@ export function Header() {
             >
               <span className="account-avatar" aria-hidden="true">
                 {profile?.avatar && profile.avatar !== failedAvatarUrl ? (
-                  <img
-                    src={profile.avatar}
-                    alt=""
-                    width={30}
-                    height={30}
-                    onError={() => setFailedAvatarUrl(profile.avatar || "")}
-                  />
+                  <img src={profile.avatar} alt="" width={32} height={32}
+                    onError={() => setFailedAvatarUrl(profile.avatar || "")} />
                 ) : (
                   <CircleUserRound />
                 )}
               </span>
-              <span className="account-username">
-                {profile?.username || "Tài khoản"}
-              </span>
+              <span className="account-username">{profile?.username || "Tài khoản"}</span>
             </Link>
           ) : (
-            <Link className="header-login" to="/login">
-              Đăng nhập
-            </Link>
+            <Link className="button button-small button-ink" to="/login">Đăng nhập</Link>
           )}
+          <button ref={menuButton} type="button" className="icon-button menu-button" onClick={() => setOpen(!open)}
+            aria-expanded={open} aria-controls="main-nav" aria-label={open ? "Đóng menu" : "Mở menu"}>
+            {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
         </div>
       </div>
     </header>

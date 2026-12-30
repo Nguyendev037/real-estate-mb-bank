@@ -64,6 +64,6 @@ export function createImagePrefetcher(load = loadImage, now = Date.now) {
 
 const enqueue = createImagePrefetcher();
 
-export function prefetchImage(url: string) {
-  if (typeof Image !== "undefined" && canPrefetchImages()) enqueue(url);
+export function prefetchImage(url?: string) {
+  if (url && typeof Image !== "undefined" && canPrefetchImages()) enqueue(url);
 }

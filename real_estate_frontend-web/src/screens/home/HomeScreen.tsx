@@ -1,283 +1,143 @@
 import { useEffect, useState } from "react";
-import type { ReactNode, SubmitEvent } from "react";
-import { ArrowRight, Building2, Compass, House, KeyRound, Search } from "lucide-react";
+import { ArrowRight, CircleAlert, House } from "lucide-react";
 import { Link } from "../../components/ui/Navigation";
+import { PropertyCard, PropertyRow } from "../../components/property/PropertyCard";
+import { PropertyImage } from "../../components/property/PropertyImage";
+import { SkeletonBlock, SkeletonRows } from "../../components/ui/Skeleton";
+import { State } from "../../components/ui/State";
+import { searchPath } from "../../entities/need/needParams";
+import { useCatalog } from "../../entities/need/useCatalog";
+import type { ParsedNeed } from "../../entities/need/parseNeed";
+import { useAssistant } from "../../features/assistant/context";
+import { NeedBox } from "../../features/search/NeedBox";
 import { useNavigate } from "../../hooks/useNavigate";
 import { propertyApi } from "../../services/api/property/propertyApi";
-import { PropertyCard } from "../../components/property/PropertyCard";
+import { getPropertyImages } from "../../services/images/propertyImages";
 import type { Property } from "../../types";
-
-const districts = [
-  "Quận 1",
-  "Quận 2",
-  "Quận 3",
-  "Quận 7",
-  "Bình Thạnh",
-  "Thủ Đức",
-];
-
-function SearchBar({ compact = false }: { compact?: boolean }) {
-  const navigate = useNavigate();
-  const [term, setTerm] = useState("");
-  const [type, setType] = useState("");
-  function submit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const q = new URLSearchParams();
-    if (term) q.set("title", term);
-    if (type) q.set("typeId", type);
-    navigate(`/properties?${q}`);
-  }
-  return (
-    <form
-      className={compact ? "search-bar compact" : "search-bar"}
-      onSubmit={submit}
-    >
-      <label className="search-field">
-        <span className="sr-only">Từ khóa hoặc khu vực</span>
-        <Search />
-        <input
-          value={term}
-          onChange={(e) => setTerm(e.target.value)}
-          placeholder="Tìm theo tên, đường hoặc khu vực"
-        />
-      </label>
-      <label className="search-select">
-        <span className="sr-only">Nhu cầu</span>
-        <select value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">Mua & thuê</option>
-          <option value="1">Mua nhà</option>
-          <option value="2">Thuê nhà</option>
-        </select>
-      </label>
-      <button className="button button-accent" type="submit">
-        Tìm kiếm <ArrowRight />
-      </button>
-    </form>
-  );
-}
+import { formatArea, formatMoney } from "../../utils/format";
 
 export function HomePage() {
-  const [data, setData] = useState<Property[]>([]);
+  const navigate = useNavigate();
+  const { ask } = useAssistant();
+  const { catalog } = useCatalog();
+  const [sentence, setSentence] = useState("");
+  const [latest, setLatest] = useState<Property[]>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
-    const q = new URLSearchParams({ page: "1", limit: "6" });
-    propertyApi
-      .list(q)
-      .then((r) => setData(r.content))
-      .catch(() => {});
-  }, []);
+    let active = true;
+    propertyApi.list(new URLSearchParams({ page: "1", limit: "6" }))
+      .then((page) => { if (active) { setLatest(page.content); setFailed(false); } })
+      .catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [attempt]);
+
+  const search = (parsed: ParsedNeed, text: string) => navigate(searchPath(parsed, text));
+
+  // Tin mới nhất có ảnh lên trước; không tin nào có ảnh thì giữ thứ tự mới nhất.
+  const lead = latest?.find((property) => getPropertyImages(property).length) ?? latest?.[0];
+  const [featured, large, ...rows] = lead ? [lead, ...latest!.filter((property) => property !== lead)] : [];
+  const topDistricts = catalog.districts.slice(0, 2).map((district) => district.name);
+  const samples = topDistricts.map((name, index) => (index ? `Thuê ở ${name}` : `Mua nhà ở ${name}`));
+  const questions = [
+    "Căn 2 phòng ngủ nào dưới 3 tỷ?",
+    `Tin nào ở ${topDistricts[0] || "Quận 7"} có sổ hồng?`,
+    "Thuê dưới 15 triệu thì có căn nào?",
+  ];
+
   return (
     <>
-      <section className="hero-section">
-        <div className="hero-noise" />
-        <div className="container hero-grid">
+      <title>Nhà Thật | Nói một câu, thấy nhà thật</title>
+      <section className="hero">
+        <div className="container hero-layout">
           <div className="hero-copy">
-            <div className="eyebrow">Không gian đúng. Quyết định đúng.</div>
-            <h1>
-              Tìm một nơi
-              <br />
-              để <em>thuộc về.</em>
-            </h1>
-            <p>
-              Khám phá bất động sản phù hợp với nhịp sống của bạn — thông tin rõ
-              ràng, hình ảnh trực quan, kết nối trực tiếp.
-            </p>
-            <SearchBar />
-            <div className="quick-links">
-              <span>Tìm nhanh:</span>
-              {districts.slice(0, 4).map((d) => (
-                <Link
-                  key={d}
-                  to={`/properties?address=${encodeURIComponent(d)}`}
-                >
-                  {d}
-                </Link>
-              ))}
-            </div>
+            <h1>Nói một câu, thấy nhà <span className="mark-inverse">thật</span>.</h1>
+            <p>Mô tả nơi bạn cần như đang nhắn cho người quen. Mọi tin ở đây đã qua người duyệt.</p>
+            <NeedBox size="hero" text={sentence} onText={setSentence} catalog={catalog} onSearch={search}
+              onAsk={(question) => ask(question ? { question, send: true } : undefined)} />
+            {samples.length > 0 && (
+              <p className="hero-samples">
+                Thử với:{" "}
+                {samples.map((sample) => (
+                  <button type="button" key={sample} onClick={() => setSentence(sample)}>{sample}</button>
+                ))}
+              </p>
+            )}
           </div>
-          <div className="hero-visual">
-            <img
-              src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85"
-              alt="Không gian phòng khách hiện đại, nhiều ánh sáng"
-            />
-            <div className="hero-caption">
-              <span>01</span>
-              <div>
-                <strong>Nhà phố hiện đại</strong>
-                <small>Không gian sống được tuyển chọn</small>
-              </div>
-            </div>
-            <div className="hero-stamp">
-              KHÁM PHÁ
-              <br />
-              NHÀ THẬT
-            </div>
-          </div>
+          {featured ? (
+            <Link className="hero-listing" to={`/properties/${featured.id}`}>
+              <PropertyImage src={getPropertyImages(featured)[0]} alt="" loading="eager" fetchPriority="high" />
+              <span className="hero-caption">
+                <small>{featured === latest?.[0] ? "Tin mới nhất" : "Tin mới"}</small>
+                <strong>{featured.title}</strong>
+                <span>{[formatMoney(featured.price), formatArea(featured.area)].filter(Boolean).join(" · ")}</span>
+              </span>
+            </Link>
+          ) : !failed && !latest && <div className="hero-listing is-loading" aria-hidden="true" />}
         </div>
       </section>
-      <section
-        className="category-strip container"
-        aria-label="Tìm theo loại hình"
-      >
-        <Link to="/properties?categoryId=1">
-          <Building2 />
-          <span>
-            <strong>Căn hộ</strong>
-            <small>Không gian tiện nghi</small>
-          </span>
-        </Link>
-        <Link to="/properties?categoryId=2">
-          <House />
-          <span>
-            <strong>Nhà riêng</strong>
-            <small>Chốn ở riêng tư</small>
-          </span>
-        </Link>
-        <Link to="/properties?categoryId=3">
-          <Compass />
-          <span>
-            <strong>Đất</strong>
-            <small>Cơ hội dài hạn</small>
-          </span>
-        </Link>
-        <Link to="/properties?typeId=2">
-          <KeyRound />
-          <span>
-            <strong>Cho thuê</strong>
-            <small>Linh hoạt chuyển vào</small>
-          </span>
-        </Link>
-      </section>
-      <section className="section container">
-        <SectionHeading
-          index="02"
-          eyebrow="Bất động sản dành cho bạn"
-          title="Những lựa chọn đáng chú ý"
-          action={
-            <Link to="/properties">
-              Xem tất cả <ArrowRight />
-            </Link>
-          }
-        />
-        {data.length ? (
-          <div className="property-grid">
-            {data.map((p, index) => (
-              <PropertyCard property={p} key={p.id} priority={index < 2} />
-            ))}
-          </div>
+
+      <section className="home-section container" aria-labelledby="home-latest">
+        <div className="section-heading">
+          <h2 id="home-latest">Tin vừa được duyệt</h2>
+          <Link className="text-link" to="/properties">Xem tất cả tin <ArrowRight aria-hidden="true" /></Link>
+        </div>
+        {failed ? (
+          <State tone="error" icon={<CircleAlert />} title="Chưa tải được tin mới"
+            text="Kiểm tra kết nối mạng rồi thử lại. Bạn vẫn có thể gõ nhu cầu ở trên."
+            action={<button type="button" className="button button-secondary" onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}>Thử lại</button>} />
+        ) : !latest ? (
+          <div className="latest-layout"><SkeletonBlock className="is-photo" /><SkeletonRows /></div>
+        ) : !featured ? (
+          <State icon={<House />} title="Chưa có tin nào đang hiển thị" text="Tin mới sẽ xuất hiện ở đây sau khi được duyệt."
+            action={<Link className="button button-primary" to="/seller/post">Đăng tin</Link>} />
         ) : (
-          <div className="editorial-empty">
-            <div>
-              <Building2 />
-            </div>
-            <h3>Đang kết nối kho tin</h3>
-            <p>
-              Khởi động backend để xem các bất động sản mới nhất từ hệ thống.
-            </p>
-            <Link className="button button-secondary" to="/properties">
-              Mở trang tìm kiếm
-            </Link>
+          <div className="latest-layout">
+            <PropertyCard property={large || featured} priority />
+            {rows.length > 0 && <div className="latest-rows">{rows.map((property) => <PropertyRow key={property.id} property={property} />)}</div>}
           </div>
         )}
       </section>
-      <section className="locations-section">
-        <div className="container">
-          <SectionHeading
-            index="03"
-            eyebrow="Khám phá theo địa điểm"
-            title="Mỗi thành phố, một nhịp sống"
-          />
-          <div className="location-grid">
-            <Link
-              to="/properties?address=Hồ Chí Minh"
-              className="location-feature"
-            >
-              <img
-                src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=1200&q=82"
-                alt="Thành phố Hồ Chí Minh"
-              />
-              <span>
-                <strong>TP. Hồ Chí Minh</strong>
-                <small>Nhịp sống năng động</small>
-              </span>
-            </Link>
-            <Link to="/properties?address=Hà Nội">
-              <img
-                src="https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?auto=format&fit=crop&w=800&q=82"
-                alt="Hà Nội"
-              />
-              <span>
-                <strong>Hà Nội</strong>
-                <small>Giá trị bền vững</small>
-              </span>
-            </Link>
-            <Link to="/properties?address=Đà Nẵng">
-              <img
-                src="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=82"
-                alt="Đà Nẵng"
-              />
-              <span>
-                <strong>Đà Nẵng</strong>
-                <small>Sống gần thiên nhiên</small>
-              </span>
-            </Link>
+
+      {catalog.districts.length > 0 && (
+        <section className="home-districts" aria-labelledby="home-districts">
+          <div className="container">
+            <h2 id="home-districts">Đang có nhà ở đâu</h2>
+            <ul>
+              {catalog.districts.map((district) => (
+                <li key={district.id}>
+                  <Link to={`/properties?districtId=${district.id}`}><strong>{district.name}</strong> <span>{district.count} tin</span></Link>
+                </li>
+              ))}
+            </ul>
           </div>
+        </section>
+      )}
+
+      <section className="home-section container home-assistant" aria-labelledby="home-assistant">
+        <div>
+          <h2 id="home-assistant">Chưa rõ mình cần gì? Hỏi trước đã.</h2>
+          <p>Trợ lý AI đọc các tin đang hiển thị, trả lời bằng tiếng Việt và dẫn lại tin gốc để bạn kiểm tra.</p>
         </div>
+        <ul>
+          {questions.map((question) => (
+            <li key={question}>
+              <button type="button" onClick={() => ask({ question, send: true })}>{question}<ArrowRight aria-hidden="true" /></button>
+            </li>
+          ))}
+        </ul>
       </section>
-      <section className="manifesto">
-        <div className="container manifesto-grid">
+
+      <section className="home-seller" aria-labelledby="home-seller">
+        <div className="container">
           <div>
-            <span className="eyebrow light">Tìm nhà theo cách dễ hiểu hơn</span>
-            <h2>Mỗi lựa chọn bắt đầu từ điều quan trọng nhất.</h2>
+            <h2 id="home-seller">Có nhà cần bán hoặc cho thuê?</h2>
+            <p>Nhập thông tin, thêm tối đa 5 ảnh, rồi nhân viên duyệt trước khi tin hiển thị.</p>
           </div>
-          <div className="principles">
-            <article>
-              <span>01</span>
-              <h3>Thông tin mạch lạc</h3>
-              <p>
-                Giá, diện tích, vị trí và thông số được đặt đúng thứ tự bạn cần.
-              </p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3>Kết nối trực tiếp</h3>
-              <p>
-                Liên hệ chủ tin từ trang chi tiết khi thông tin đã sẵn sàng.
-              </p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3>Tìm kiếm có ngữ cảnh</h3>
-              <p>
-                Bộ lọc được lưu trên URL để bạn quay lại mà không mất lựa chọn.
-              </p>
-            </article>
-          </div>
+          <Link className="button button-primary" to="/seller/post">Đăng tin</Link>
         </div>
       </section>
     </>
   );
 }
-
-function SectionHeading({
-  index,
-  eyebrow,
-  title,
-  action,
-}: {
-  index: string;
-  eyebrow: string;
-  title: string;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="section-heading">
-      <div className="section-index">{index}</div>
-      <div>
-        <span className="eyebrow">{eyebrow}</span>
-        <h2>{title}</h2>
-      </div>
-      {action && <div className="section-action">{action}</div>}
-    </div>
-  );
-}
-

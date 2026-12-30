@@ -143,7 +143,7 @@ function SocialButtonsView({
           onClick={() => onSelect("oauth_google")}
         >
           <GoogleIcon />
-          <span>{loadingStrategy === "oauth_google" ? "Đang chuyển hướng…" : "Google"}</span>
+          <span>{loadingStrategy === "oauth_google" ? "Đang chuyển hướng…" : "Tiếp tục với Google"}</span>
         </button>
         <button
           type="button"
@@ -152,7 +152,7 @@ function SocialButtonsView({
           onClick={() => onSelect("oauth_facebook")}
         >
           <FacebookIcon />
-          <span>{loadingStrategy === "oauth_facebook" ? "Đang chuyển hướng…" : "Facebook"}</span>
+          <span>{loadingStrategy === "oauth_facebook" ? "Đang chuyển hướng…" : "Tiếp tục với Facebook"}</span>
         </button>
       </div>
       <div id="clerk-captcha" />

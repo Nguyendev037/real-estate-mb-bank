@@ -1,55 +1,31 @@
-import { MessageCircle } from "lucide-react";
 import { Link } from "../../components/ui/Navigation";
-import { State } from "../../components/ui/State";
+import { Logo } from "../../components/brand/Logo";
 
-export function SimplePage({
-  type,
-}: {
-  type: "messages";
-}) {
-  const content = {
-    messages: [
-      "Tin nhắn",
-      "Kết nối chat thời gian thực đang chờ hoàn thiện hợp đồng WebSocket.",
-    ],
-  }[type];
-  return (
-    <div className="page-shell">
-      <div className="container narrow">
-        <div className="page-intro compact-intro">
-          <span className="eyebrow">Nhà Thật</span>
-          <h1>{content[0]}</h1>
-          <p>{content[1]}</p>
-        </div>
-        <State
-          icon={<MessageCircle />}
-          title="Đang chuẩn bị nội dung"
-          text="Khu vực này được giữ trung thực với trạng thái tích hợp hiện tại, không dùng dữ liệu minh họa thay cho dữ liệu thật."
-          action={
-            <Link className="button button-secondary" to="/">
-              Về trang chủ
-            </Link>
-          }
-        />
-      </div>
-    </div>
-  );
-}
 export function NotFound() {
   return (
-    <div className="not-found">
-      <strong>404</strong>
-      <span className="eyebrow">Đường dẫn không tồn tại</span>
-      <h1>Có vẻ bạn đã rẽ nhầm.</h1>
-      <p>Hãy quay về trang chủ hoặc tiếp tục khám phá kho bất động sản.</p>
-      <div>
-        <Link className="button button-primary" to="/">
-          Về trang chủ
-        </Link>
-        <Link className="button button-secondary" to="/properties">
-          Xem bất động sản
-        </Link>
+    <main className="not-found">
+      <title>Không tìm thấy trang | Nhà Thật</title>
+      <Logo />
+      <h1>Không tìm thấy trang này</h1>
+      <p>Đường dẫn có thể đã đổi hoặc tin không còn hiển thị. Bạn có thể tìm lại từ danh sách tin.</p>
+      <div className="state-actions">
+        <Link className="button button-primary" to="/properties">Tìm nhà</Link>
+        <Link className="button button-secondary" to="/">Về trang chủ</Link>
       </div>
-    </div>
+    </main>
+  );
+}
+
+export function RouteError() {
+  return (
+    <main className="not-found" role="alert">
+      <title>Chưa mở được trang | Nhà Thật</title>
+      <h1>Chưa mở được trang này</h1>
+      <p>Kết nối có thể bị ngắt hoặc trang vừa được cập nhật. Hãy tải lại để tiếp tục.</p>
+      <div className="state-actions">
+        <button type="button" className="button button-primary" onClick={() => window.location.reload()}>Tải lại trang</button>
+        <a className="button button-secondary" href="/">Về trang chủ</a>
+      </div>
+    </main>
   );
 }

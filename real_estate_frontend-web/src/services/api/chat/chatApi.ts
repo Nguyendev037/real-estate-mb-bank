@@ -56,10 +56,12 @@ export const chatApi = {
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        throw new Error(typeof body?.detail === "string" ? body.detail : "Chatbot chưa thể trả lời lúc này.");
+        if (response.status === 429) throw new Error("Trợ lý AI đang có nhiều người hỏi. Hãy thử lại sau ít phút.");
+        if (response.status >= 500) throw new Error("Trợ lý AI đang gặp sự cố. Bạn vẫn tìm được nhà bằng bộ lọc.");
+        throw new Error(typeof body?.detail === "string" ? body.detail : "Trợ lý AI chưa trả lời được câu này.");
       }
       if (!response.body || !response.headers.get("content-type")?.includes("text/event-stream")) {
-        throw new Error("Chatbot trả về định dạng không hỗ trợ.");
+        throw new Error("Trợ lý AI trả lời sai định dạng. Hãy thử lại.");
       }
 
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -81,7 +83,7 @@ export const chatApi = {
               const data = JSON.parse(lines.filter((line) => line.startsWith("data:"))
                 .map((line) => line.slice(5).trimStart()).join("\n"));
               if (event === "error") {
-                throw new Error(typeof data.message === "string" ? data.message : "Chatbot chưa thể trả lời lúc này.");
+                throw new Error(typeof data.message === "string" ? data.message : "Trợ lý AI chưa trả lời được câu này.");
               }
               if (event === "delta" && typeof data.text === "string") onChunk(data.text);
               if (event === "properties" && Array.isArray(data.items)) {
@@ -90,7 +92,7 @@ export const chatApi = {
             }
             separator = /\r?\n\r?\n/.exec(buffer);
           }
-          if (buffer.length > 128_000) throw new Error("Phản hồi chatbot vượt giới hạn.");
+          if (buffer.length > 128_000) throw new Error("Câu trả lời dài quá giới hạn. Hãy hỏi ngắn hơn.");
         }
         throw new Error("Câu trả lời bị gián đoạn. Hãy gửi lại câu hỏi.");
       } finally {
@@ -99,9 +101,9 @@ export const chatApi = {
       }
     } catch (error) {
       if (signal.aborted) throw error;
-      if (timeout.aborted) throw new Error("Chatbot phản hồi quá lâu. Hãy thử lại.");
-      if (error instanceof SyntaxError) throw new Error("Chatbot gửi phản hồi không hợp lệ.");
-      if (error instanceof TypeError) throw new Error("Kết nối chatbot bị gián đoạn. Hãy thử lại.");
+      if (timeout.aborted) throw new Error("Trợ lý AI trả lời quá lâu nên đã dừng. Hãy thử lại.");
+      if (error instanceof SyntaxError) throw new Error("Trợ lý AI trả lời sai định dạng. Hãy thử lại.");
+      if (error instanceof TypeError) throw new Error("Mất kết nối khi đang trả lời. Hãy kiểm tra mạng rồi thử lại.");
       throw error;
     }
   },

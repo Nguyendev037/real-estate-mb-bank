@@ -1,0 +1,85 @@
+.auth-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100dvh;
+}
+.auth-benefits {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  gap: var(--sp-5);
+  padding: var(--sp-10);
+  background: var(--c-brand-soft);
+}
+.auth-benefits h2 {
+  max-width: 19ch;
+  margin: var(--sp-8) 0;
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-snug);
+}
+.auth-benefits p, .sso-callback-card p, .social-auth-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+}
+.auth-benefits svg, .social-auth-btn svg { width: var(--fs-xl); height: var(--fs-xl); flex: none; }
+.auth-form-wrap, .sso-callback-card {
+  width: min(26rem, 100% - 2 * var(--gutter));
+  margin: auto;
+  padding-block: var(--sp-8);
+}
+.auth-nav, .recovery-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-6);
+}
+.auth-nav .logo { display: none; }
+.auth-form, .recovery-form, .recovery-panel, .sso-callback-card {
+  display: grid;
+  gap: var(--sp-4);
+  overflow-wrap: anywhere;
+}
+.auth-form .page-header, .recovery-panel .page-header, .recovery-panel p { margin: 0; }
+.password-field { display: grid; align-items: center; position: relative; }
+.password-field input { padding-right: var(--sp-12); }
+.password-field button { position: absolute; right: 2px; }
+.forgot-link, .auth-switch a, .recovery-help a {
+  color: var(--c-brand-ink);
+  font-weight: var(--fw-semibold);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h-sm);
+}
+.forgot-link { justify-self: end; }
+.auth-switch, .auth-divider { text-align: center; margin: 0; }
+.auth-divider { color: var(--c-ink-3); margin-bottom: var(--sp-4); }
+.social-auth-group { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.social-auth-btn {
+  justify-content: center;
+  min-height: var(--control-h);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--c-bg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  gap: var(--sp-1);
+}
+.container.recovery-layout { max-width: 30rem; }
+.recovery-back { margin-bottom: var(--sp-6); }
+.recovery-form label { font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+#recovery-otp { font-size: var(--fs-2xl); letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+.sso-callback-page { display: grid; min-height: 100dvh; }
+@media (max-width: 1023px) {
+  .auth-page { display: block; }
+  .auth-benefits { display: none; }
+  .auth-nav .logo { display: inline-flex; }
+}
+@media (max-width: 399px) {
+  .social-auth-group { grid-template-columns: 1fr; }
+}
+
+.auth-benefits h2 .mark { white-space: nowrap; }
+.recovery-panel > [tabindex="-1"]:focus { outline: none; }

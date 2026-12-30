@@ -35,7 +35,9 @@ export const favoriteApi = {
   async set(propertyId: number, saved: boolean): Promise<number[]> {
     const token = session.token;
     const generation = session.generation;
-    const ids = new Set(favoriteStore.get());
+    // API ghi đè cả danh sách, nên phải lấy bản mới nhất trước khi gộp. Lấy lỗi thì dừng, không ghi.
+    const ids = new Set((await favoriteApi.list()).map((property) => property.id));
+    if (session.token !== token || session.generation !== generation) throw new Error("Phiên đăng nhập đã thay đổi. Hãy thử lại.");
     if (saved) ids.add(propertyId);
     else ids.delete(propertyId);
     const propertyIds = [...ids];

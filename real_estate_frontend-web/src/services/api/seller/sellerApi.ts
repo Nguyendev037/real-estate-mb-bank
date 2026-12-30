@@ -17,6 +17,9 @@ export interface PropertyOptions {
 }
 
 export const sellerApi = {
+  async remove(id: number): Promise<void> {
+    await request<ApiEnvelope<unknown>>(`/secure/properties/${id}`, { method: "DELETE" });
+  },
   async get(id: number): Promise<Property> {
     const response = await request<ApiEnvelope<Property>>(`/secure/properties/${id}/mine`);
     if (!response.data) throw new Error("Không tải được tin đăng.");

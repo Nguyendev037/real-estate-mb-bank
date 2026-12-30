@@ -1,0 +1,263 @@
+.assistant {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: var(--z-assistant);
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  width: min(var(--assistant-w), 100%);
+  background: var(--c-bg);
+  box-shadow: var(--sh-3);
+}
+.assistant[hidden] {
+  display: none;
+}
+.assistant-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--header-h);
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-5);
+  border-bottom: 1px solid var(--c-line);
+}
+.assistant-header > div {
+  min-width: 0;
+  margin-right: auto;
+}
+.assistant-header h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.assistant-header p {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+}
+.assistant-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-5);
+  scrollbar-width: thin;
+}
+.assistant-messages:focus-visible {
+  outline-offset: -3px;
+}
+.assistant-intro p {
+  color: var(--c-ink-2);
+}
+.assistant-intro ul {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--c-line);
+  list-style: none;
+}
+.assistant-intro li {
+  border-bottom: 1px solid var(--c-line);
+}
+.assistant-intro button {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--sp-3) 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-brand-ink);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+  text-align: left;
+}
+@media (hover: hover) {
+  .assistant-intro button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+.assistant-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.assistant-message p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.assistant-message .text-link {
+  margin-top: var(--sp-3);
+}
+.assistant-message .assistant-note {
+  margin-top: var(--sp-2);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+}
+.assistant-message.is-user .text-link {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-sm);
+}
+.assistant-message p .text-link {
+  display: inline;
+  margin: 0;
+}
+.assistant-message.is-user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--c-bg-sunken);
+}
+.assistant-message.is-user small {
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+}
+.assistant-message.is-error {
+  color: var(--c-danger);
+}
+.assistant-message.is-error > svg {
+  float: left;
+  width: 20px;
+  height: 20px;
+  margin: 3px var(--sp-2) 0 0;
+}
+.assistant-results {
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--c-line);
+  counter-reset: result;
+  list-style: none;
+}
+.assistant-results li {
+  counter-increment: result;
+  border-bottom: 1px solid var(--c-line);
+}
+.assistant-results a {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  padding-block: var(--sp-3);
+}
+.assistant-results a::before {
+  grid-row: span 2;
+  color: var(--c-ink-3);
+  content: counter(result);
+  font-variant-numeric: tabular-nums;
+}
+.assistant-results strong {
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+}
+.assistant-results span {
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+}
+@media (hover: hover) {
+  .assistant-results a:hover strong {
+    text-decoration: underline;
+    text-decoration-color: var(--c-brand);
+    text-underline-offset: 0.25em;
+  }
+}
+.assistant-typing {
+  display: inline-flex;
+  gap: 5px;
+}
+.assistant-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-round);
+  background: var(--c-ink-3);
+  animation: typing 1s ease-in-out infinite alternate;
+}
+.assistant-typing i:nth-of-type(2) {
+  animation-delay: 160ms;
+}
+.assistant-typing i:nth-of-type(3) {
+  animation-delay: 320ms;
+}
+@keyframes typing {
+  to {
+    opacity: 0.25;
+  }
+}
+.assistant-composer {
+  padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--c-line);
+}
+.assistant-composer small {
+  display: block;
+  margin-top: var(--sp-2);
+  color: var(--c-ink-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+.assistant-subject {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+  padding-left: var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--c-brand-soft);
+  color: var(--c-ink);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+}
+.assistant-subject span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.assistant-subject strong {
+  font-weight: var(--fw-semibold);
+}
+.assistant-input {
+  position: relative;
+}
+.assistant-input textarea {
+  display: block;
+  max-height: 9rem;
+  padding-right: 3.5rem;
+  field-sizing: content;
+  resize: none;
+}
+.assistant-input button {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+}
+.assistant-input button:disabled {
+  background: var(--c-bg-sunken);
+  color: var(--c-ink-3);
+  cursor: not-allowed;
+}
+.assistant-input button svg {
+  width: 20px;
+  height: 20px;
+}
+/* Màn rộng: nội dung nhường chỗ để vừa xem tin vừa hỏi. */
+@media (min-width: 1200px) {
+  .assistant {
+    border-left: 1px solid var(--c-line);
+    box-shadow: none;
+  }
+  body:has(.assistant:not([hidden])) {
+    padding-right: var(--assistant-w);
+  }
+}
+@media (max-width: 767px) {
+  .assistant {
+    inset: auto 0 0;
+    width: 100%;
+    height: 100dvh;
+    z-index: var(--z-overlay);
+  }
+}

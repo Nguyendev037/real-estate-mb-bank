@@ -1,12 +1,11 @@
-import type { ImgHTMLAttributes } from "react";
-import { fallbackPropertyImage } from "../../config/assets";
+import { useState, type ImgHTMLAttributes } from "react";
+import { ImageOff } from "lucide-react";
 
-// Shared fallback guard prevents an endless error loop if the fallback also fails.
-export function PropertyImage(props: ImgHTMLAttributes<HTMLImageElement>) {
-  return <img decoding="async" {...props} onError={(event) => {
-    const image = event.currentTarget;
-    if (image.dataset.fallbackFor === props.src) return;
-    image.dataset.fallbackFor = props.src;
-    image.src = fallbackPropertyImage;
-  }} />;
+/** Ảnh của tin. Thiếu ảnh hoặc ảnh hỏng thì nói rõ, không thay bằng ảnh của căn nhà khác. */
+export function PropertyImage({ src, ...props }: ImgHTMLAttributes<HTMLImageElement>) {
+  const [broken, setBroken] = useState<string>();
+  if (!src || broken === src) {
+    return <span className="image-missing"><ImageOff aria-hidden="true" /><span>{src ? "Ảnh không tải được" : "Chưa có ảnh"}</span></span>;
+  }
+  return <img decoding="async" {...props} src={src} onError={() => setBroken(src)} />;
 }

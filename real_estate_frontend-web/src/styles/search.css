@@ -1,0 +1,211 @@
+.search-page.page-shell {
+  padding-top: var(--sp-6);
+}
+.search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+.search-chips .chip svg {
+  width: 16px;
+  height: 16px;
+}
+.search-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-6);
+  margin: var(--sp-6) 0 var(--sp-5);
+}
+.search-heading h1 {
+  margin: 0;
+  font-size: clamp(var(--fs-2xl), 1.2rem + 1.2vw, var(--fs-3xl));
+}
+.search-heading h1::first-letter {
+  text-transform: uppercase;
+}
+.search-heading p {
+  min-height: 1.6em;
+  margin: var(--sp-1) 0 0;
+  color: var(--c-ink-2);
+}
+.search-results {
+  transition: opacity var(--motion-state) ease;
+}
+.search-results[aria-busy="true"] {
+  opacity: 0.6;
+}
+.card-matches {
+  display: grid;
+  gap: 2px;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  list-style: none;
+}
+.card-matches li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.card-matches svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+.card-matches .is-yes {
+  color: var(--c-ok);
+}
+
+.filter-form {
+  display: grid;
+  gap: var(--sp-5);
+}
+.filter-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.filter-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--sp-4);
+}
+.filter-actions {
+  position: sticky;
+  bottom: calc(var(--sp-5) * -1);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin: 0 calc(var(--sp-5) * -1) calc(var(--sp-5) * -1);
+  padding: var(--sp-4) var(--sp-5) calc(var(--sp-4) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--c-line);
+  background: var(--c-bg);
+}
+.filter-actions .button {
+  flex: 1;
+}
+
+/* Bản đồ, chỉ hiện khi tin có tọa độ. */
+.search-results.with-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-6);
+}
+.property-map-shell {
+  position: sticky;
+  top: calc(var(--header-h) + var(--sp-4));
+  isolation: isolate;
+  height: calc(100dvh - var(--header-h) - 2 * var(--sp-4));
+  min-height: 24rem;
+  overflow: hidden;
+  border-radius: var(--r-md);
+}
+.property-map {
+  width: 100%;
+  height: 100%;
+}
+.map-count {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  z-index: 500;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--c-bg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  box-shadow: var(--sh-1);
+}
+.property-price-marker-wrap {
+  border: 0;
+  background: transparent;
+}
+.property-price-marker {
+  display: inline-block;
+  padding: 4px var(--sp-2);
+  border-radius: var(--r-xs);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font: var(--fw-semibold) var(--fs-sm) / 1.3 var(--font-sans);
+  white-space: nowrap;
+  box-shadow: var(--sh-2);
+}
+.property-price-marker.selected {
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+}
+.map-property-tooltip {
+  display: grid;
+  max-width: 14rem;
+  white-space: normal;
+}
+
+/* So sánh */
+.compare-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h-sm);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.compare-toggle input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--c-brand);
+}
+.compare-toggle:has(:disabled) {
+  color: var(--c-ink-3);
+  cursor: not-allowed;
+}
+.compare-bar {
+  position: sticky;
+  bottom: var(--sp-4);
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--gutter));
+  margin: var(--sp-8) auto 0;
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-5);
+  border-radius: var(--r-md);
+  background: var(--c-bg);
+  box-shadow: var(--sh-2);
+}
+.compare-bar p {
+  margin: 0;
+  font-weight: var(--fw-medium);
+}
+@media (max-width: 1023px) {
+  .search-results.with-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .with-map .property-map-shell {
+    position: relative;
+    top: 0;
+    order: -1;
+    height: 60dvh;
+  }
+}
+body:has(.compare-bar) .toast {
+  translate: 0 -4.5rem;
+}
+@media (max-width: 767px) {
+  .compare-bar {
+    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + var(--sp-2));
+  }
+}

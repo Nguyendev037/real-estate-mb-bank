@@ -1,347 +1,175 @@
-import { useEffect, useState } from "react";
-import { Building2, ChevronLeft, ChevronRight, List, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Check, CircleAlert, CircleHelp, List, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
-import { propertyApi } from "../../services/api/property/propertyApi";
+import { Link } from "../../components/ui/Navigation";
+import { Pagination } from "../../components/ui/Pagination";
 import { PropertyCard } from "../../components/property/PropertyCard";
-import { PropertyMap } from "../../components/property/PropertyMap";
+import { SkeletonBlock, SkeletonCards } from "../../components/ui/Skeleton";
 import { State } from "../../components/ui/State";
-import type { PropertyPage } from "../../types";
+import { matchExtras } from "../../entities/need/matchNeed";
+import { needMemory } from "../../entities/need/needMemory";
+import { activeFilters, apiParams, areaLabel, describeFilters, searchPath } from "../../entities/need/needParams";
+import type { FilterKey } from "../../entities/need/needParams";
+import { parseNeed } from "../../entities/need/parseNeed";
+import type { Need, ParsedNeed } from "../../entities/need/parseNeed";
+import { useCatalog } from "../../entities/need/useCatalog";
+import { useAssistant } from "../../features/assistant/context";
+import { CompareBar } from "../../features/compare/CompareBar";
+import { CompareToggle } from "../../features/compare/CompareToggle";
+import { FilterDialog } from "../../features/search/FilterDialog";
+import { NeedBox } from "../../features/search/NeedBox";
+import { NoResults } from "../../features/search/NoResults";
+import { useNavigate } from "../../hooks/useNavigate";
+import { propertyApi } from "../../services/api/property/propertyApi";
+import type { Property, PropertyPage } from "../../types";
 
-function FilterPanel({
-  params,
-  update,
-  reset,
-  close,
-}: {
-  params: URLSearchParams;
-  update: (key: string, value: string) => void;
-  reset: () => void;
-  close?: () => void;
-}) {
+const PropertyMap = lazy(async () => ({ default: (await import("../../components/property/PropertyMap")).PropertyMap }));
+const PAGE_SIZE = 12;
+
+function Extras({ property, need }: { property: Property; need: Need }) {
+  const matches = matchExtras(property, need);
+  if (!matches.length) return null;
   return (
-    <aside className="filters">
-      <div className="filter-title">
-        <div>
-          <SlidersHorizontal /> Bộ lọc
-        </div>
-        {close && (
-          <button
-            className="icon-button"
-            onClick={close}
-            aria-label="Đóng bộ lọc"
-          >
-            <X />
-          </button>
-        )}
-      </div>
-      <label>
-        Từ khóa
-        <input
-          value={params.get("title") || ""}
-          onChange={(e) => update("title", e.target.value)}
-          placeholder="Tên hoặc mô tả"
-        />
-      </label>
-      <label>
-        Khu vực
-        <input
-          value={params.get("address") || ""}
-          onChange={(e) => update("address", e.target.value)}
-          placeholder="Quận, đường, thành phố"
-        />
-      </label>
-      <label>
-        Nhu cầu
-        <select
-          value={params.get("typeId") || ""}
-          onChange={(e) => update("typeId", e.target.value)}
-        >
-          <option value="">Tất cả</option>
-          <option value="1">Mua bán</option>
-          <option value="2">Cho thuê</option>
-        </select>
-      </label>
-      <div className="filter-row">
-        <label>
-          Giá từ
-          <input
-            type="number"
-            value={params.get("fromPrice") || ""}
-            onChange={(e) => update("fromPrice", e.target.value)}
-            placeholder="0"
-          />
-        </label>
-        <label>
-          Đến
-          <input
-            type="number"
-            value={params.get("toPrice") || ""}
-            onChange={(e) => update("toPrice", e.target.value)}
-            placeholder="Bất kỳ"
-          />
-        </label>
-      </div>
-      <label>
-        Phòng ngủ
-        <select
-          value={params.get("bedroomCount") || ""}
-          onChange={(e) => update("bedroomCount", e.target.value)}
-        >
-          <option value="">Bất kỳ</option>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <option key={n}>{n}</option>
-          ))}
-        </select>
-      </label>
-      <button
-        className="button button-secondary full"
-        onClick={reset}
-      >
-        Xóa bộ lọc
-      </button>
-    </aside>
+    <ul className="card-matches">
+      {matches.map((match) => (
+        <li key={match.label} className={match.result === "yes" ? "is-yes" : undefined}>
+          {match.result === "yes" ? <Check aria-hidden="true" /> : <CircleHelp aria-hidden="true" />}
+          {match.label}: {match.note}
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export function PropertiesPage() {
-  const [params, setParams] = useSearchParams();
-  const [result, setResult] = useState<PropertyPage>();
-  const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading",
-  );
-  const [filters, setFilters] = useState(false);
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { ask } = useAssistant();
+  const { catalog } = useCatalog();
+  const [loaded, setLoaded] = useState<{ query: string; page?: PropertyPage }>();
+  const [attempt, setAttempt] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [mapView, setMapView] = useState(false);
-  const [selectedProperty, setSelectedProperty] = useState<number>();
-  const query = params.toString();
+  const [selected, setSelected] = useState<number>();
+
+  const sentence = params.get("q") || "";
+  const [draft, setDraft] = useState({ source: sentence, text: sentence });
+  if (draft.source !== sentence) setDraft({ source: sentence, text: sentence });
+
+  // Trang chi tiết đối chiếu với đúng câu của lần tìm này, không phải câu cũ.
+  useEffect(() => needMemory.set(sentence), [sentence]);
+
+  const query = apiParams(params, PAGE_SIZE).toString();
+  const request = `${query}#${attempt}`;
   useEffect(() => {
-    let current = true;
-    const q = new URLSearchParams(query);
-    if (!q.has("page")) q.set("page", "1");
-    if (!q.has("limit")) q.set("limit", "6");
-    propertyApi
-      .list(q)
-      .then((r) => {
-        if (!current) return;
-        setResult(r);
-        setStatus("ready");
-      })
-      .catch(() => {
-        if (current) setStatus("error");
-      });
-    return () => {
-      current = false;
-    };
-  }, [query]);
-  function applyParams(next: URLSearchParams, filtering = true) {
-    if (next.toString() === query) return;
-    setStatus("loading");
-    setParams(next, { replace: true, preventScrollReset: filtering });
+    let active = true;
+    propertyApi.list(new URLSearchParams(request.split("#")[0]))
+      .then((page) => { if (active) setLoaded({ query: request, page }); })
+      .catch(() => { if (active) setLoaded({ query: request }); });
+    return () => { active = false; };
+  }, [request]);
+
+  const loading = loaded?.query !== request;
+  const page = loaded?.page;
+  const failed = !loading && !page;
+  const filters = activeFilters(params, catalog);
+  const { need, rest } = useMemo(() => parseNeed(sentence, catalog), [sentence, catalog]);
+  const heading = describeFilters(filters);
+  const mappable = page?.content.some((property) => property.latitude != null && property.longitude != null);
+
+  /** Câu trong ô phải nói đúng những gì còn đang lọc và đối chiếu. */
+  function rewriteSentence(next: URLSearchParams) {
+    const kept = [describeFilters(activeFilters(next, catalog)), areaLabel(need), need.legal, rest].filter(Boolean).join(", ");
+    if (kept) next.set("q", kept);
+    else next.delete("q");
   }
-  function update(key: string, value: string) {
+
+  function hrefWithout(keys: FilterKey[]) {
     const next = new URLSearchParams(params);
-    if (value) next.set(key, value);
-    else next.delete(key);
-    if (key !== "page") next.set("page", "1");
-    applyParams(next, key !== "page");
+    keys.forEach((key) => next.delete(key));
+    next.delete("page");
+    if (sentence) rewriteSentence(next);
+    return `/properties${next.size ? `?${next}` : ""}`;
   }
-  function reset() {
-    applyParams(new URLSearchParams());
+
+  function hrefForPage(target: number) {
+    const next = new URLSearchParams(params);
+    if (target > 1) next.set("page", String(target));
+    else next.delete("page");
+    return `/properties${next.size ? `?${next}` : ""}`;
   }
+
+  function search(parsed: ParsedNeed, text: string) {
+    navigate(searchPath(parsed, text));
+  }
+
+  function applyFilters(next: URLSearchParams) {
+    setFiltersOpen(false);
+    rewriteSentence(next);
+    navigate(`/properties${next.size ? `?${next}` : ""}`);
+  }
+
+  const askCurrent = () => ask(draft.text.trim() || heading ? { question: draft.text.trim() || heading, send: true } : undefined);
+
   return (
-    <div className="page-shell">
+    <div className="page-shell search-page">
+      <title>{`${heading || "Tìm nhà"} | Nhà Thật`}</title>
       <div className="container">
-        <div className="page-intro">
-          <span className="eyebrow">Kho bất động sản</span>
-          <h1>
-            Tìm nơi phù hợp
-            <br />
-            với kế hoạch của bạn.
-          </h1>
-          <p>Bộ lọc của bạn được lưu lại trên đường dẫn này.</p>
+        <NeedBox size="bar" submitted={sentence} text={draft.text} onText={(text) => setDraft({ source: sentence, text })} catalog={catalog}
+          onSearch={search} onAsk={(question) => ask(question ? { question, send: true } : undefined)} />
+
+        <div className="search-chips">
+          {filters.map((filter) => (
+            <Link key={filter.keys[0]} className="chip" to={hrefWithout(filter.keys)} aria-label={`Bỏ tiêu chí ${filter.label}`}>
+              {filter.label}<X aria-hidden="true" />
+            </Link>
+          ))}
+          <button type="button" className="button button-secondary button-small" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog">
+            <SlidersHorizontal aria-hidden="true" /> Bộ lọc{filters.length ? ` (${filters.length})` : ""}
+          </button>
         </div>
-        <button
-          className="button button-secondary mobile-filter"
-          onClick={() => setFilters(true)}
-        >
-          <SlidersHorizontal /> Lọc kết quả
-        </button>
-        <div className={mapView ? "listing-layout with-map" : "listing-layout"}>
-          <div
-            className={filters ? "filter-drawer open" : "filter-drawer"}
-            onClick={(e) => {
-              if (e.currentTarget === e.target) setFilters(false);
-            }}
-          >
-            <FilterPanel
-              params={params}
-              update={update}
-              reset={reset}
-              close={() => setFilters(false)}
-            />
+
+        <header className="search-heading">
+          <div>
+            <h1>{heading || "Tất cả tin đang hiển thị"}</h1>
+            <p role="status">{loading && !page ? "Đang tìm…" : page?.totalItems ? `${page.totalItems} tin, mới nhất trước` : page ? "0 tin" : ""}</p>
           </div>
-          <section className="results" aria-busy={status === "loading"}>
-            <div className="results-toolbar">
-              <p>
-                {status === "ready" ? (
-                  <>
-                    <strong>{result?.totalItems ?? 0}</strong> bất động sản phù
-                    hợp
-                  </>
-                ) : (
-                  "Đang tìm bất động sản..."
-                )}
-              </p>
-              <div className="results-actions">
-                {mapView && (
-                  <button
-                    className="button button-secondary map-filter-button"
-                    type="button"
-                    onClick={() => setFilters(true)}
-                  >
-                    <SlidersHorizontal /> Bộ lọc
-                  </button>
-                )}
-                <select aria-label="Sắp xếp">
-                  <option>Mới nhất</option>
-                </select>
-                <button
-                  className={mapView ? "button button-primary" : "button button-secondary"}
-                  type="button"
-                  onClick={() => setMapView((current) => !current)}
-                  aria-pressed={mapView}
-                >
-                  {mapView ? <List /> : <MapIcon />}
-                  {mapView ? "Xem danh sách" : "Xem bản đồ"}
-                </button>
-              </div>
+          {mappable && (
+            <button type="button" className="button button-secondary button-small" aria-pressed={mapView} onClick={() => setMapView((value) => !value)}>
+              {mapView ? <List aria-hidden="true" /> : <MapIcon aria-hidden="true" />}{mapView ? "Xem danh sách" : "Xem bản đồ"}
+            </button>
+          )}
+        </header>
+
+        {failed ? (
+          <State tone="error" icon={<CircleAlert />} title="Chưa tải được danh sách"
+            text="Kiểm tra kết nối mạng rồi thử lại. Tiêu chí của bạn vẫn còn."
+            action={<button type="button" className="button button-secondary" onClick={() => setAttempt((value) => value + 1)}>Thử lại</button>} />
+        ) : !page ? (
+          <SkeletonCards count={6} />
+        ) : !page.content.length ? (
+          <NoResults params={params} onAsk={askCurrent} hrefWithout={hrefWithout} />
+        ) : (
+          <div className={`search-results${mapView && mappable ? " with-map" : ""}`} aria-busy={loading}>
+            <div className="property-grid">
+              {page.content.map((property, index) => (
+                <PropertyCard key={property.id} property={property} priority={index < 3}>
+                  <Extras property={property} need={need} />
+                  <CompareToggle propertyId={property.id} />
+                </PropertyCard>
+              ))}
             </div>
-            {status === "loading" && !result?.content.length && <LoadingGrid />}
-            {status === "error" && (
-              <State
-                icon={<Building2 />}
-                title="Chưa thể tải danh sách"
-                text="Kiểm tra kết nối backend rồi thử lại."
-                action={
-                  <button
-                    className="button button-secondary"
-                    onClick={() => location.reload()}
-                  >
-                    Thử lại
-                  </button>
-                }
-              />
-            )}{" "}
-            {status === "ready" && !result?.content.length && (
-              <State
-                icon={<Search />}
-                title="Chưa tìm thấy lựa chọn phù hợp"
-                text="Hãy nới rộng khu vực hoặc khoảng giá để xem thêm kết quả."
-                action={
-                  <button className="button button-secondary" type="button" onClick={reset}>
-                    Xóa bộ lọc
-                  </button>
-                }
-              />
-            )}{" "}
-            {status !== "error" && Boolean(result?.content.length) && (
-              <>
-                {mapView ? (
-                  <div className="map-results-split">
-                    <div className="map-property-list">
-                      {result!.content.map((property, index) => (
-                        <div
-                          id={`map-property-${property.id}`}
-                          className={selectedProperty === property.id ? "map-property-item selected" : "map-property-item"}
-                          onMouseEnter={() => setSelectedProperty(property.id)}
-                          key={property.id}
-                        >
-                          <PropertyCard property={property} priority={index < 2} />
-                        </div>
-                      ))}
-                    </div>
-                    <PropertyMap
-                      properties={result!.content}
-                      selectedId={selectedProperty}
-                      onSelect={(id) => {
-                        setSelectedProperty(id);
-                        window.setTimeout(() => {
-                          document.getElementById(`map-property-${id}`)?.scrollIntoView({
-                            behavior: "smooth",
-                            block: "nearest",
-                          });
-                        }, 0);
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <>
-                    <div className="property-grid two-cols">
-                      {result!.content.map((p, index) => (
-                        <PropertyCard property={p} key={p.id} priority={index < 2} />
-                      ))}
-                    </div>
-                    <Pagination
-                      current={result!.currentPage}
-                      total={result!.totalPages}
-                      onPage={(p) => update("page", String(p))}
-                    />
-                  </>
-                )}
-              </>
+            {mapView && mappable && (
+              <Suspense fallback={<SkeletonBlock />}>
+                <PropertyMap properties={page.content} selectedId={selected} onSelect={setSelected} />
+              </Suspense>
             )}
-          </section>
-        </div>
+          </div>
+        )}
+        {page && !failed && <Pagination page={page.currentPage} totalPages={page.totalPages} hrefFor={hrefForPage} label="Các trang kết quả" />}
       </div>
+      <CompareBar />
+      <FilterDialog open={filtersOpen} onClose={() => setFiltersOpen(false)} params={params} catalog={catalog} onApply={applyFilters} />
     </div>
   );
 }
-
-export function LoadingGrid() {
-  return (
-    <div className="property-grid two-cols" aria-label="Đang tải">
-      <div className="skeleton-card" />
-      <div className="skeleton-card" />
-      <div className="skeleton-card" />
-      <div className="skeleton-card" />
-    </div>
-  );
-}
-function Pagination({
-  current,
-  total,
-  onPage,
-}: {
-  current: number;
-  total: number;
-  onPage: (n: number) => void;
-}) {
-  if (total < 2) return null;
-  return (
-    <nav className="pagination" aria-label="Phân trang">
-      <button
-        disabled={current <= 1}
-        onClick={() => onPage(current - 1)}
-        aria-label="Trang trước"
-      >
-        <ChevronLeft />
-      </button>
-      {Array.from({ length: Math.min(total, 5) }, (_, i) => i + 1).map((n) => (
-        <button
-          className={n === current ? "active" : ""}
-          onClick={() => onPage(n)}
-          key={n}
-        >
-          {n}
-        </button>
-      ))}
-      <button
-        disabled={current >= total}
-        onClick={() => onPage(current + 1)}
-        aria-label="Trang sau"
-      >
-        <ChevronRight />
-      </button>
-    </nav>
-  );
-}
-

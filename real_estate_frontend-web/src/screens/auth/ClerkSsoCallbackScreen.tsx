@@ -1,13 +1,12 @@
+import { CircleAlert, LoaderCircle } from "lucide-react";
+import { State } from "../../components/ui/State";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { useEffect, useRef, useState } from "react";
 import { HandleSSOCallback, useAuth, useClerk } from "@clerk/react";
 import { useSearchParams } from "react-router-dom";
 import { Logo } from "../../components/brand/Logo";
 import { Link } from "../../components/ui/Navigation";
-import {
-  CLERK_OAUTH_RETURN_TO_KEY,
-  CLERK_OAUTH_SAVE_PROPERTY_KEY,
-  isClerkEnabled,
-} from "../../config/clerk";
+import { CLERK_OAUTH_RETURN_TO_KEY, CLERK_OAUTH_SAVE_PROPERTY_KEY, isClerkEnabled } from "../../config/clerk";
 import { useNavigate } from "../../hooks/useNavigate";
 import { authApi } from "../../services/api/auth/authApi";
 import { favoriteApi } from "../../services/api/favorite/favoriteApi";
@@ -103,11 +102,7 @@ function ClerkTokenExchange() {
       },
       (err: unknown) => {
         if (active) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Đăng nhập không thành công. Vui lòng thử lại.",
-          );
+          setError(err instanceof Error ? err.message : "Đăng nhập không thành công. Vui lòng thử lại.");
         }
       },
     );
@@ -124,13 +119,7 @@ function ClerkTokenExchange() {
       : "");
 
   if (displayError) {
-    return (
-      <CallbackShell
-        title="Đăng nhập chưa thành công"
-        message={displayError}
-        isError
-      />
-    );
+    return <CallbackShell title="Đăng nhập chưa thành công" message={displayError} isError />;
   }
 
   return (
@@ -141,27 +130,31 @@ function ClerkTokenExchange() {
   );
 }
 
-function CallbackShell({
-  title,
-  message,
-  isError = false,
-}: {
-  title: string;
-  message: string;
-  isError?: boolean;
-}) {
+function CallbackShell({ title, message, isError = false }: { title: string; message: string; isError?: boolean }) {
   return (
     <div className="sso-callback-page">
       <div className="sso-callback-card">
         <Logo />
-        <h1>{title}</h1>
-        <p className={isError ? "form-error" : "sso-callback-message"} role={isError ? "alert" : "status"}>
-          {message}
-        </p>
-        {isError && (
-          <Link className="button button-primary full" to="/login">
-            Quay lại trang đăng nhập
-          </Link>
+        <title>{`${title} | Nhà Thật`}</title>
+        {isError ? (
+          <State
+            tone="error"
+            icon={<CircleAlert />}
+            title={title}
+            text={message}
+            action={
+              <Link className="button button-primary" to="/login">
+                Về trang đăng nhập
+              </Link>
+            }
+          />
+        ) : (
+          <>
+            <PageHeader title={title} />
+            <p role="status">
+              <LoaderCircle className="spin" /> {message}
+            </p>
+          </>
         )}
       </div>
     </div>

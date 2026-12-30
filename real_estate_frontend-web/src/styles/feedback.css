@@ -1,0 +1,247 @@
+/* Trạng thái tải, rỗng, lỗi và thông báo. */
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.state {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-3);
+  max-width: 40rem;
+  padding: var(--sp-10) 0;
+}
+.state-icon {
+  color: var(--c-ink-3);
+}
+.state-icon svg {
+  width: 32px;
+  height: 32px;
+}
+.state h2 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+}
+.state p {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--c-ink-2);
+}
+.state.is-error .state-icon {
+  color: var(--c-danger);
+}
+.state .button {
+  margin-top: var(--sp-2);
+}
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.skeleton {
+  border-radius: var(--r-xs);
+  background: var(--c-bg-sunken);
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+.skeleton-card {
+  display: grid;
+  gap: var(--sp-3);
+}
+.skeleton-card .skeleton:first-child {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-md);
+}
+.skeleton-card .skeleton:not(:first-child) {
+  height: 1.1rem;
+  width: 45%;
+}
+.skeleton-card .skeleton:nth-child(3) {
+  width: 90%;
+}
+.skeleton-card .skeleton:nth-child(4) {
+  width: 65%;
+}
+.skeleton-rows {
+  display: grid;
+}
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--sp-4);
+  padding-block: var(--sp-4);
+  border-bottom: 1px solid var(--c-line);
+}
+.skeleton-row > .skeleton {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-sm);
+}
+.skeleton-row > div:last-child {
+  display: grid;
+  align-content: center;
+  gap: var(--sp-3);
+}
+.skeleton-row > div:last-child .skeleton {
+  width: 60%;
+  height: 1.1rem;
+}
+.skeleton-row > div:last-child .skeleton:last-child {
+  width: 35%;
+}
+.skeleton-block {
+  min-height: 12rem;
+  border-radius: var(--r-md);
+}
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--c-danger-line);
+  border-radius: var(--r-sm);
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+}
+.not-found {
+  width: min(var(--container), 100% - 2 * var(--gutter));
+  min-height: 70vh;
+  margin-inline: auto;
+  padding-block: var(--sp-16);
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--sp-4);
+}
+.not-found h1 {
+  margin: 0;
+  font-size: var(--fs-4xl);
+}
+.not-found p {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--c-ink-2);
+}
+
+/* Thông báo ngắn sau một hành động. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sp-6);
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-sm);
+  background: var(--c-night);
+  color: var(--c-on-night);
+  font-size: var(--fs-sm);
+  box-shadow: var(--sh-3);
+  transform: translateX(-50%);
+}
+.toast button {
+  min-height: 32px;
+  padding: 0 var(--sp-1);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: var(--fw-semibold);
+}
+.toast button:not(.icon-button) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.toast .icon-button {
+  width: 32px;
+  height: 32px;
+  margin-right: calc(var(--sp-2) * -1);
+}
+.toast .icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+.toast :focus-visible {
+  outline-color: var(--c-focus-inverse);
+}
+@media (max-width: 767px) {
+  .toast {
+    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + var(--sp-3));
+  }
+}
+
+/* Hộp thoại dùng thẻ <dialog> gốc. */
+.dialog {
+  width: min(30rem, 100% - 2 * var(--gutter));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--gutter));
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  box-shadow: var(--sh-3);
+}
+.dialog::backdrop {
+  background: var(--c-scrim);
+}
+.dialog.is-right {
+  width: min(25rem, 100%);
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  border-radius: 0;
+}
+.dialog.is-bottom {
+  width: 100%;
+  max-height: 90dvh;
+  margin: auto 0 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.dialog-panel {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  max-height: inherit;
+}
+.dialog.is-right .dialog-panel {
+  height: 100%;
+}
+.dialog-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-3) var(--sp-3) var(--sp-5);
+}
+.dialog-panel > header h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+.dialog-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--sp-5) var(--sp-5);
+}
+.dialog-body > p:last-child {
+  margin-bottom: 0;
+}
+.dialog-panel > footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5) calc(var(--sp-4) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--c-line);
+}

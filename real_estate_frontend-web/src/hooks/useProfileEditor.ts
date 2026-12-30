@@ -1,3 +1,4 @@
+import { toast } from "../components/ui/toast";
 import { useEffect, useRef, useState } from "react";
 import { accountApi } from "../services/api/account/accountApi";
 import type { ProfileChanges } from "../services/api/account/accountApi";
@@ -13,16 +14,25 @@ export function useProfileEditor(profile: UserProfile | undefined, onSaved: (pro
   const [values, setValues] = useState<Fields>(emptyFields);
   const [errors, setErrors] = useState<Partial<Fields>>({});
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+
   const [saving, setSaving] = useState(false);
   const submitting = useRef(false);
   const mounted = useRef(false);
 
   useEffect(() => {
     mounted.current = true;
-    const reset = () => { setEditing(false); setValues(emptyFields); setErrors({}); setError(""); setSuccess(""); setSaving(false); };
+    const reset = () => {
+      setEditing(false);
+      setValues(emptyFields);
+      setErrors({});
+      setError("");
+      setSaving(false);
+    };
     window.addEventListener("session-cleared", reset);
-    return () => { mounted.current = false; window.removeEventListener("session-cleared", reset); };
+    return () => {
+      mounted.current = false;
+      window.removeEventListener("session-cleared", reset);
+    };
   }, []);
 
   const changes: ProfileChanges = {};
@@ -34,13 +44,15 @@ export function useProfileEditor(profile: UserProfile | undefined, onSaved: (pro
   function start() {
     if (!profile || submitting.current) return;
     setValues({ fullname: profile.fullname || "", email: profile.email || "", phone: profile.phone || "" });
-    setErrors({}); setError(""); setSuccess(""); setEditing(true);
+    setErrors({});
+    setError("");
+    setEditing(true);
   }
 
   function change(field: keyof Fields, value: string) {
-    setValues(current => ({ ...current, [field]: value }));
-    setErrors(current => ({ ...current, [field]: undefined }));
-    setError(""); setSuccess("");
+    setValues((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
+    setError("");
   }
 
   async function save() {
@@ -48,9 +60,12 @@ export function useProfileEditor(profile: UserProfile | undefined, onSaved: (pro
     const invalid: Partial<Fields> = {};
     if (values.fullname.trim().length > 255) invalid.fullname = "Họ tên tối đa 255 ký tự.";
     const email = values.email.trim();
-    if (email.length > 255 || (email && !/^[^\s@]+@[^\s@]+$/.test(email))) invalid.email = "Vui lòng nhập email hợp lệ.";
-    if (changes.phone !== undefined && !/^0[0-9]{9}$/.test(changes.phone)) invalid.phone = "Số điện thoại phải bắt đầu bằng 0 và đủ 10 chữ số.";
-    setErrors(invalid); setError(""); setSuccess("");
+    if (email.length > 255 || (email && !/^[^\s@]+@[^\s@]+$/.test(email)))
+      invalid.email = "Vui lòng nhập email hợp lệ.";
+    if (changes.phone !== undefined && !/^0[0-9]{9}$/.test(changes.phone))
+      invalid.phone = "Số điện thoại phải bắt đầu bằng 0 và đủ 10 chữ số.";
+    setErrors(invalid);
+    setError("");
     if (Object.keys(invalid).length) return;
     submitting.current = true;
     setSaving(true);
@@ -58,7 +73,10 @@ export function useProfileEditor(profile: UserProfile | undefined, onSaved: (pro
     try {
       const updated = await accountApi.updateProfile(changes, profile);
       if (!mounted.current || generation !== session.generation) return;
-      onSaved(updated); setEditing(false); setValues(emptyFields); setSuccess("Đã cập nhật thông tin.");
+      onSaved(updated);
+      setEditing(false);
+      setValues(emptyFields);
+      toast("Đã lưu thông tin.");
     } catch (failure) {
       if (!mounted.current || generation !== session.generation) return;
       if (failure instanceof ApiError) {
@@ -78,8 +96,11 @@ export function useProfileEditor(profile: UserProfile | undefined, onSaved: (pro
 
   function cancel() {
     if (submitting.current) return;
-    setEditing(false); setValues(emptyFields); setErrors({}); setError(""); setSuccess("");
+    setEditing(false);
+    setValues(emptyFields);
+    setErrors({});
+    setError("");
   }
 
-  return { editing, values, errors, error, success, saving, dirty, start, change, save, cancel };
+  return { editing, values, errors, error, saving, dirty, start, change, save, cancel };
 }

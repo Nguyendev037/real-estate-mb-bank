@@ -1,6 +1,8 @@
+import { PasswordField } from "./PasswordField";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { useEffect, useRef, useState } from "react";
 import type { SubmitEvent } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Bookmark, MessageCircle, House, CircleAlert } from "lucide-react";
 import { LoadingButton } from "../../components/ui/LoadingButton";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../../components/ui/Navigation";
@@ -130,125 +132,171 @@ function AuthForm({ mode }: { mode: "login" | "register" }) {
       setBusy(false);
     }
   }
+  const target = search.get("returnTo") || "";
+  const title = mode === "login" ? "Đăng nhập" : "Tạo tài khoản";
+  const description =
+    mode === "register"
+      ? "Dùng chung cho tìm nhà và đăng tin."
+      : search.has("saveProperty")
+        ? "Đăng nhập để lưu tin. Tin sẽ được lưu ngay khi bạn vào."
+        : target.startsWith("/properties/")
+          ? "Đăng nhập để xem chi tiết tin. Bạn sẽ quay lại đúng tin này."
+          : target.startsWith("/seller")
+            ? "Đăng nhập để đăng tin và quản lý khách quan tâm."
+            : target.startsWith("/messages")
+              ? "Đăng nhập để xem tin nhắn."
+              : "Lưu tin, nhắn người đăng và đặt lịch xem nhà.";
+  const alert = error && (
+    <div id="auth-form-error" className="form-error" role="alert">
+      <CircleAlert />
+      {error}
+    </div>
+  );
   return (
-    <div className={mode === "register" ? "auth-page auth-register" : "auth-page auth-login"}>
-      <div className="auth-art">
-        <div className="auth-art-copy">
-          <Logo />
-          <p className="display-quote" key={mode}>
-            {mode === "login"
-              ? "“Một không gian tốt mở ra một chương sống mới.”"
-              : "“Bắt đầu hành trình tìm nơi thuộc về bạn.”"}
-          </p>
-          <span>Nhà Thật · 2026</span>
-        </div>
-      </div>
+    <div className="auth-page">
+      <title>{`${title} | Nhà Thật`}</title>
+      <aside className="auth-benefits">
+        <Logo />
+        <h2>
+          Một tài khoản để <span className="mark">tìm nhà</span> và <span className="mark">đăng tin</span>.
+        </h2>
+        <p>
+          <Bookmark /> Lưu tin để xem lại sau
+        </p>
+        <p>
+          <MessageCircle /> Nhắn người đăng và đặt lịch xem nhà
+        </p>
+        <p>
+          <House /> Đăng tin, theo dõi khách quan tâm
+        </p>
+      </aside>
       <div className="auth-form-wrap">
-        <Link className="back-link" to="/">
-          <ChevronLeft /> Về trang chủ
-        </Link>
-        <form className="auth-form" onSubmit={submit} key={mode} noValidate
+        <div className="auth-nav">
+          <Logo />
+          <Link className="back-link" to="/">
+            <ChevronLeft /> Về trang chủ
+          </Link>
+        </div>
+        <form
+          className="auth-form"
+          onSubmit={submit}
+          key={mode}
+          noValidate
           onBlurCapture={(event) => {
             if (event.target instanceof HTMLInputElement) {
               event.target.value = normalizeAuthField(event.target.name, event.target.value);
             }
           }}
-          onChangeCapture={() => { setError(""); setErrorField(""); }}
+          onChangeCapture={() => {
+            setError("");
+            setErrorField("");
+          }}
         >
-          <span className="eyebrow">
-            {mode === "login" ? "Chào mừng trở lại" : "Bắt đầu với Nhà Thật"}
-          </span>
-          <h1>{mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}</h1>
-          <p>
-            {mode === "login"
-              ? "Quản lý tin đã lưu và kết nối với chủ nhà."
-              : "Lưu lựa chọn, liên hệ và đăng tin bất động sản."}
-          </p>
-          {error && (
-            <div id="auth-form-error" className="form-error" role="alert">
-              {error}
+          <PageHeader title={title} description={description} />
+          {mode === "register" && (
+            <div className="field">
+              <label htmlFor="auth-fullname">Họ và tên</label>
+              <input
+                id="auth-fullname"
+                name="fullname"
+                required
+                autoComplete="name"
+                placeholder="Nguyễn Văn A"
+                aria-invalid={errorField === "fullname"}
+                aria-describedby={errorField === "fullname" ? "auth-form-error" : undefined}
+              />
+
+              {errorField === "fullname" && alert}
             </div>
           )}
-          {mode === "register" && (
-            <label>
-              Họ và tên
-              <input name="fullname" required autoComplete="name" placeholder="Full name"
-                aria-invalid={errorField === "fullname"}
-                aria-describedby={errorField === "fullname" ? "auth-form-error" : undefined} />
-            </label>
-          )}
-          <label>
-            Tên đăng nhập
+          <div className="field">
+            <label htmlFor="auth-username">Tên đăng nhập</label>
             <input
+              id="auth-username"
               name="username"
               required
               minLength={3}
-              placeholder="Username"
+              spellCheck={false}
+              autoCapitalize="none"
               autoComplete="username"
               aria-invalid={Boolean(usernameError)}
               aria-describedby={usernameError ? "auth-username-error" : undefined}
               onChange={(event) => {
                 if (mode === "register") {
                   const username = normalizeAuthField("username", event.currentTarget.value);
-                  setUsernameError(/\s/u.test(username)
-                    ? "Tên đăng nhập không được chứa khoảng trắng."
-                    : username.length < 3
-                    ? "Tên đăng nhập phải có ít nhất 3 ký tự."
-                    : "");
+                  setUsernameError(
+                    /\s/u.test(username)
+                      ? "Tên đăng nhập không được chứa khoảng trắng."
+                      : username.length < 3
+                        ? "Tên đăng nhập phải có ít nhất 3 ký tự."
+                        : "",
+                  );
                 } else setUsernameError("");
               }}
             />
-          </label>
+            {mode === "register" && <span className="field-hint">Ít nhất 3 ký tự, không có khoảng trắng.</span>}
+          </div>
           {usernameError && (
             <div id="auth-username-error" className="form-error" role="alert">
+              <CircleAlert />
               {usernameError}
             </div>
           )}
           {mode === "register" && (
             <>
-              <label>
-                Email
+              <div className="field">
+                <label htmlFor="auth-email">Email</label>
                 <input
                   type="email"
+                  id="auth-email"
                   name="email"
                   required
                   pattern=".+@gmail[.]com"
                   title="Vui lòng nhập email có đuôi @gmail.com"
-                  placeholder="name@gmail.com"
+                  placeholder="ten@gmail.com"
+                  spellCheck={false}
+                  autoCapitalize="none"
                   autoComplete="email"
                   aria-invalid={Boolean(emailError)}
                   aria-describedby={emailError ? "register-email-error" : undefined}
                   onBlur={(event) => {
                     const input = event.currentTarget;
-                    setEmailError(input.value && !input.validity.valid
-                      ? "Vui lòng nhập địa chỉ email hợp lệ có đuôi @gmail.com."
-                      : "");
+                    setEmailError(
+                      input.value && !input.validity.valid
+                        ? "Vui lòng nhập địa chỉ email hợp lệ có đuôi @gmail.com."
+                        : "",
+                    );
                   }}
                   onChange={(event) => {
                     if (emailError) {
                       const email = normalizeAuthField("email", event.currentTarget.value);
-                      setEmailError(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/.test(email)
-                        ? ""
-                        : "Vui lòng nhập địa chỉ email hợp lệ có đuôi @gmail.com.");
+                      setEmailError(
+                        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/.test(email)
+                          ? ""
+                          : "Vui lòng nhập địa chỉ email hợp lệ có đuôi @gmail.com.",
+                      );
                     }
                   }}
                 />
-              </label>
+                <span className="field-hint">Hiện chỉ nhận địa chỉ @gmail.com.</span>
+              </div>
               {emailError && (
                 <div id="register-email-error" className="form-error" role="alert">
+                  <CircleAlert />
                   {emailError}
                 </div>
               )}
-              <label>
-                Số điện thoại
+              <div className="field">
+                <label htmlFor="auth-phone">Số điện thoại</label>
                 <input
                   type="tel"
+                  id="auth-phone"
                   name="phone"
                   aria-invalid={errorField === "phone"}
                   aria-describedby={errorField === "phone" ? "auth-form-error" : undefined}
                   inputMode="numeric"
                   maxLength={10}
-                  placeholder="0912345678"
+                  placeholder="0912 345 678"
                   title="Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0"
                   onInput={(event) => {
                     const input = event.currentTarget;
@@ -259,50 +307,54 @@ function AuthForm({ mode }: { mode: "login" | "register" }) {
                   pattern="0[0-9]{9}"
                   autoComplete="tel"
                 />
-              </label>
+                <span className="field-hint">10 chữ số, bắt đầu bằng 0.</span>
+                {errorField === "phone" && alert}
+              </div>
             </>
           )}
-          <label>
-            Mật khẩu
-            <input
-              type="password"
-              placeholder={mode === "register" ? "Password (at least 6 characters)" : "Password"}
+          <div className="field">
+            <label htmlFor="auth-password">Mật khẩu</label>
+            <PasswordField
+              id="auth-password"
               name="password"
               required
               minLength={6}
               aria-invalid={errorField === "password"}
               aria-describedby={errorField === "password" ? "auth-form-error" : undefined}
-              autoComplete={
-                mode === "login" ? "current-password" : "new-password"
-              }
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
             />
-          </label>
+            {mode === "register" && <span className="field-hint">Ít nhất 6 ký tự.</span>}
+            {errorField === "password" && alert}
+          </div>
           {mode === "register" && (
-            <label>
-              Xác nhận mật khẩu
-              <input
-                type="password"
+            <div className="field">
+              <label htmlFor="auth-confirmPassword">Xác nhận mật khẩu</label>
+              <PasswordField
+                id="auth-confirmPassword"
                 name="confirmPassword"
                 required
                 minLength={6}
                 aria-invalid={errorField === "confirmPassword"}
                 aria-describedby={errorField === "confirmPassword" ? "auth-form-error" : undefined}
                 autoComplete="new-password"
-                placeholder="Confirm password"
               />
-            </label>
+
+              {errorField === "confirmPassword" && alert}
+            </div>
           )}
           {mode === "login" && (
             <Link className="forgot-link" to="/forgot-password">
               Quên mật khẩu?
             </Link>
           )}
-          <LoadingButton type="submit" className="button button-primary full" loading={busy} loadingLabel={mode === "login" ? "Đang đăng nhập…" : "Đang tạo tài khoản…"}>
-            {mode === "login" ? (
-              "Đăng nhập"
-            ) : (
-              "Tạo tài khoản"
-            )}
+          {!errorField && alert}
+          <LoadingButton
+            type="submit"
+            className="button button-primary full"
+            loading={busy}
+            loadingLabel={mode === "login" ? "Đang đăng nhập…" : "Đang tạo tài khoản…"}
+          >
+            {mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}
           </LoadingButton>
           <ClerkSocialButtons
             disabled={busy}
@@ -312,7 +364,13 @@ function AuthForm({ mode }: { mode: "login" | "register" }) {
           />
           <p className="auth-switch">
             {mode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}{" "}
-            <Link to={switchPath} aria-disabled={busy} onClick={(event) => { if (submitting.current) event.preventDefault(); }}>
+            <Link
+              to={switchPath}
+              aria-disabled={busy}
+              onClick={(event) => {
+                if (submitting.current) event.preventDefault();
+              }}
+            >
               {mode === "login" ? "Đăng ký" : "Đăng nhập"}
             </Link>
           </p>
@@ -321,4 +379,3 @@ function AuthForm({ mode }: { mode: "login" | "register" }) {
     </div>
   );
 }
-

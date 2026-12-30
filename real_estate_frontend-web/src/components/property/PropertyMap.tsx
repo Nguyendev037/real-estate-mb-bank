@@ -77,11 +77,12 @@ export function PropertyMap({ properties, selectedId, onSelect }: PropertyMapPro
     window.setTimeout(() => map.invalidateSize(), 0);
   }, [properties, selectedId]);
 
+  const located = properties.filter((property) => property.latitude != null && property.longitude != null).length;
   return (
     <div className="property-map-shell">
       <div className="property-map" ref={containerRef} aria-label="Bản đồ bất động sản" />
       <div className="map-count">
-        <strong>{properties.length}</strong> vị trí đang hiển thị
+        {located === properties.length ? `${located} tin trên bản đồ` : `${located} trong ${properties.length} tin có vị trí`}
       </div>
     </div>
   );

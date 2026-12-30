@@ -1,12 +1,6 @@
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
-import {
-  ChevronDown,
-  FileText,
-  Mail,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { ChevronDown, Mail, Search } from "lucide-react";
 
 type FaqItem = {
   category: "Chung" | "Tài khoản" | "Giao dịch";
@@ -15,6 +9,12 @@ type FaqItem = {
 };
 
 const faqItems: FaqItem[] = [
+  {
+    category: "Chung",
+    question: "Trợ lý AI lấy thông tin từ đâu?",
+    answer:
+      "Trợ lý AI tìm trong các tin đang hiển thị trên Nhà Thật và dẫn lại tin liên quan. Câu trả lời có thể sai, nên hãy mở tin gốc và xác minh trước khi giao dịch.",
+  },
   {
     category: "Chung",
     question: "Làm thế nào để tìm kiếm bất động sản?",
@@ -31,13 +31,13 @@ const faqItems: FaqItem[] = [
     category: "Tài khoản",
     question: "Tôi có cần tài khoản để xem tin không?",
     answer:
-      "Không. Bạn có thể xem danh sách và chi tiết bất động sản mà không cần đăng nhập. Tài khoản chỉ cần thiết khi lưu tin, nhắn tin, quản lý hồ sơ hoặc đăng tin mới.",
+      "Bạn xem được danh sách tin mà không cần đăng nhập. Để mở chi tiết, lưu tin, nhắn tin hoặc đăng tin, bạn cần một tài khoản miễn phí.",
   },
   {
     category: "Tài khoản",
     question: "Tôi quên mật khẩu thì phải làm gì?",
     answer:
-      "Chọn “Quên mật khẩu?” tại trang đăng nhập và làm theo hướng dẫn. Nếu vẫn không truy cập được tài khoản, hãy liên hệ qua email tn696199@gmail.com.",
+      "Chọn “Quên mật khẩu?” tại trang đăng nhập và làm theo hướng dẫn. Nếu vẫn không truy cập được tài khoản, hãy liên hệ qua email support@nhtr.id.vn.",
   },
   {
     category: "Giao dịch",
@@ -77,28 +77,20 @@ export function FAQPage() {
   }, [category, query]);
 
   return (
-    <div className="support-page">
-      <section className="support-hero">
-        <div className="container support-hero-inner">
-          <span className="eyebrow">Trung tâm hỗ trợ</span>
-          <h1>Câu hỏi thường gặp</h1>
-          <p>Tìm câu trả lời nhanh về tài khoản, tìm kiếm và giao dịch bất động sản.</p>
-          <label className="faq-search">
-            <Search />
-            <span className="sr-only">Tìm kiếm câu hỏi</span>
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Tìm kiếm câu hỏi..."
-            />
-          </label>
-        </div>
-      </section>
-      <div className="container support-content">
-        <div className="faq-categories" aria-label="Nhóm câu hỏi">
+    <div className="container page-shell support-page">
+      <title>Câu hỏi thường gặp | Nhà Thật</title>
+      <PageHeader title="Câu hỏi thường gặp" />
+      <label className="faq-search">
+        <Search />
+        <span className="sr-only">Tìm kiếm câu hỏi</span>
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm kiếm câu hỏi…" />
+      </label>
+      <div>
+        <div className="chip-row faq-categories" role="group" aria-label="Nhóm câu hỏi">
           {categories.map((item) => (
             <button
-              className={category === item ? "active" : ""}
+              className={category === item ? "chip is-on" : "chip"}
+              aria-pressed={category === item}
               type="button"
               onClick={() => setCategory(item)}
               key={item}
@@ -118,7 +110,18 @@ export function FAQPage() {
             </details>
           ))}
           {!filteredItems.length && (
-            <div className="faq-empty">Không tìm thấy câu hỏi phù hợp.</div>
+            <div role="status">
+              Không có câu hỏi nào khớp “{query}”.
+              <button
+                className="button button-secondary"
+                onClick={() => {
+                  setQuery("");
+                  setCategory("Tất cả");
+                }}
+              >
+                Xóa từ khóa
+              </button>
+            </div>
           )}
         </div>
         <aside className="support-contact">
@@ -139,32 +142,30 @@ export function FAQPage() {
 type LegalSection = { title: string; paragraphs: string[] };
 
 function LegalPage({
-  eyebrow,
   title,
   introduction,
-  icon,
   sections,
 }: {
-  eyebrow: string;
   title: string;
   introduction: string;
-  icon: ReactNode;
   sections: LegalSection[];
 }) {
   return (
-    <div className="legal-page">
-      <div className="container legal-layout">
-        <aside className="legal-aside">
-          <div className="legal-icon">{icon}</div>
-          <span className="eyebrow">{eyebrow}</span>
-          <h1>{title}</h1>
-          <p>{introduction}</p>
-          <small>Cập nhật lần cuối: 18/10/2026</small>
-        </aside>
+    <div className="container page-shell legal-page">
+      <title>{`${title} | Nhà Thật`}</title>
+      <PageHeader title={title} description={introduction} />
+      <small>Cập nhật lần cuối: 18/10/2026</small>
+      <div className="legal-layout">
+        <nav aria-label="Mục lục">
+          {sections.map((section, index) => (
+            <a key={section.title} href={`#section-${index + 1}`}>
+              {section.title}
+            </a>
+          ))}
+        </nav>
         <article className="legal-document">
           {sections.map((section, index) => (
             <section key={section.title} id={`section-${index + 1}`}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
               <div>
                 <h2>{section.title}</h2>
                 {section.paragraphs.map((paragraph) => (
@@ -175,7 +176,7 @@ function LegalPage({
           ))}
           <div className="legal-contact">
             Nếu có câu hỏi về nội dung này, vui lòng liên hệ
-            <a href="mailto:tn696199@gmail.com">tn696199@gmail.com</a>.
+            <a href="mailto:support@nhtr.id.vn">support@nhtr.id.vn</a>.
           </div>
         </article>
       </div>
@@ -223,10 +224,8 @@ export function TermsPage() {
 
   return (
     <LegalPage
-      eyebrow="Quy định và chính sách"
       title="Điều khoản sử dụng"
       introduction="Các nguyên tắc áp dụng khi bạn truy cập, đăng tin và tương tác trên Nhà Thật."
-      icon={<ShieldCheck />}
       sections={sections}
     />
   );
@@ -271,10 +270,8 @@ export function PrivacyPage() {
 
   return (
     <LegalPage
-      eyebrow="Bảo vệ thông tin"
       title="Chính sách quyền riêng tư"
       introduction="Cách Nhà Thật xử lý dữ liệu cá nhân và các quyền bạn có đối với thông tin của mình."
-      icon={<FileText />}
       sections={sections}
     />
   );

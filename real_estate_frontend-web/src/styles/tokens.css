@@ -1,0 +1,129 @@
+:root {
+  color-scheme: light;
+
+  /* 1. Màu: mỗi biến có một việc */
+  --c-brand: #d43812;          /* nền nút chính, nét gạch. Chữ trắng trên nền này: 4.80 */
+  --c-brand-hover: #b92f0d;    /* chữ trắng: 6.04 */
+  --c-brand-active: #9c270a;   /* chữ trắng: 7.75 */
+  --c-brand-ink: #a82a0b;      /* chữ và liên kết cam đỏ: 6.99 trên trắng, 6.30 trên brand-soft */
+  --c-brand-soft: #fff0eb;     /* nền chip, nền mục đang chọn */
+  --c-brand-line: #f6b9a6;     /* viền trang trí của vùng brand-soft */
+  --c-on-brand: #ffffff;
+  --c-on-brand-muted: #ffe3da; /* 3.94 trên brand: chỉ cho chữ từ 24px, hoặc 18.66px đậm */
+
+  --c-bg: #ffffff;
+  --c-bg-subtle: #f6f6f8;      /* dải phân khu, ô ảnh trống */
+  --c-bg-sunken: #edeef1;      /* skeleton, rãnh tab */
+  --c-ink: #1b1d24;            /* chữ chính: 16.82 trên trắng */
+  --c-ink-2: #4a4f5c;          /* chữ phụ: 8.18 trên trắng, 7.58 trên subtle */
+  --c-ink-3: #626878;          /* chú thích, placeholder: 5.56 trên trắng, 4.80 trên sunken */
+  --c-line: #dfe1e7;           /* kẻ trang trí: 1.30, không dùng làm viền input */
+  --c-line-strong: #868c9b;    /* viền input, nút phụ: 3.36 trên trắng, 3.11 trên subtle */
+  --c-night: #1b1d24;          /* footer, nền xem ảnh */
+  --c-on-night: #ffffff;       /* 16.82 */
+  --c-on-night-2: #c3c7d1;     /* 9.94 */
+
+  --c-ok: #0b6b5d;             /* đã duyệt, khớp: 6.41 trên trắng, 5.67 trên ok-soft */
+  --c-ok-soft: #e6f4f1;
+  --c-warn: #7a4b00;           /* chờ duyệt: 7.41 trên trắng, 6.77 trên warn-soft */
+  --c-warn-soft: #fff4d9;
+  --c-info: #24508f;           /* thông tin trung tính: 8.01 trên trắng, 7.05 trên info-soft */
+  --c-info-soft: #eaf1fb;
+  --c-danger: #9b1048;         /* lỗi, xóa: 8.19 trên trắng, 7.25 trên danger-soft */
+  --c-danger-hover: #7e0a39;   /* chữ trắng: 10.55 */
+  --c-danger-soft: #fdedf2;
+  --c-danger-line: #e9a9be;    /* viền trang trí: 1.93 */
+
+  --c-focus: #1b1d24;          /* 16.82 trên trắng, 3.50 trên brand */
+  --c-focus-inverse: #ffffff;  /* dùng trên nền night */
+  --c-scrim: rgb(27 29 36 / 0.56);
+
+  /* 2. Chữ */
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fs-xs: 0.75rem;     /* 12: chỉ nhãn trên ảnh, số đếm, nhãn thanh dưới */
+  --fs-sm: 0.875rem;    /* 14 */
+  --fs-md: 1rem;        /* 16: thân chữ và mọi input */
+  --fs-lg: 1.125rem;    /* 18 */
+  --fs-xl: 1.25rem;     /* 20: giá trên card, h3 */
+  --fs-2xl: 1.5rem;     /* 24: h2 trang thao tác */
+  --fs-3xl: 1.875rem;   /* 30: h1 trang thao tác */
+  --fs-4xl: 2.375rem;   /* 38: h2 trang chủ, giá ở trang chi tiết */
+  --fs-display: clamp(2.375rem, 1.55rem + 3.6vw, 4.5rem); /* chỉ h1 trang chủ */
+  --lh-display: 1.16;   /* đủ chỗ cho dấu chồng: Ấ, Ỗ, Ự */
+  --lh-heading: 1.25;
+  --lh-snug: 1.4;
+  --lh-body: 1.6;
+  --ls-display: -0.03em;
+  --ls-heading: -0.015em;
+  --measure: 68ch;
+
+  /* 3. Khoảng cách, bậc 4px */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+  --sp-20: 5rem;
+  --sp-24: 6rem;
+  --section-y: clamp(3rem, 2rem + 4vw, 6rem);
+
+  /* 4. Kích thước khung */
+  --container: 80rem;
+  --container-narrow: 45rem;
+  --gutter: clamp(1rem, 0.5rem + 2.2vw, 2rem);
+  --header-h: 4.5rem;
+  --bottom-nav-h: 4rem;
+  --assistant-w: 25rem;
+  --control-h: 3rem;       /* 48 */
+  --control-h-sm: 2.75rem; /* 44, mức chạm nhỏ nhất */
+
+  /* 5. Bo góc: không có dạng viên thuốc */
+  --r-xs: 4px;    /* nhãn trên ảnh, badge */
+  --r-sm: 8px;    /* nút, input, chip */
+  --r-md: 12px;   /* card, ảnh */
+  --r-lg: 16px;   /* dialog, sheet, ô hỏi lớn */
+  --r-round: 50%; /* chỉ avatar và nút lưu trên ảnh */
+
+  /* 6. Bóng: chỉ cho thứ nổi trên trang. Đã có bóng thì không thêm viền */
+  --sh-1: 0 1px 2px rgb(27 29 36 / 0.1), 0 2px 6px rgb(27 29 36 / 0.06);
+  --sh-2: 0 4px 12px rgb(27 29 36 / 0.1), 0 12px 28px rgb(27 29 36 / 0.1);
+  --sh-3: 0 8px 20px rgb(27 29 36 / 0.12), 0 24px 56px rgb(27 29 36 / 0.18);
+
+  /* 7. Chuyển động: giữ tên biến đang có trong motion.css, thêm phần thiếu */
+  --motion-fast: 140ms;    /* đổi màu, đổi viền */
+  --motion-press: 160ms;   /* nhấn nút, scale(0.97) */
+  --motion-state: 200ms;   /* menu, toast, chip */
+  --motion-panel: 280ms;   /* drawer, dialog, trợ lý AI */
+  --motion-route: 320ms;   /* chuyển trang, ảnh card sang ảnh chi tiết */
+  --motion-auth: 400ms;
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-travel: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* 8. Lớp */
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-bottom-nav: 40;
+  --z-assistant: 50;
+  --z-overlay: 60;
+  --z-toast: 70;
+
+  /* 9. Nét gạch nhận diện */
+  --mark-w: 3px;
+  --mark-gap: 0.18em;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-h: 3.75rem;
+  }
+}

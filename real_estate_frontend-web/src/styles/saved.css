@@ -1,0 +1,69 @@
+/* Bảng so sánh */
+.compare-note {
+  color: var(--c-ink-2);
+}
+.compare-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.compare-table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.compare-table :is(th, td) {
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) 0;
+  border-bottom: 1px solid var(--c-line);
+  font-weight: var(--fw-regular);
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: top;
+}
+.compare-table :is(tbody th, thead td) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 9rem;
+  background: var(--c-bg);
+  color: var(--c-ink-2);
+}
+.compare-table thead th {
+  position: relative;
+}
+.compare-table thead :is(img, .image-missing) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--sp-3);
+  border-radius: var(--r-md);
+  object-fit: cover;
+}
+.compare-table thead .image-missing {
+  display: grid;
+  height: auto;
+}
+.compare-table thead a:not(.icon-button) {
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  text-decoration: underline var(--c-line-strong);
+  text-underline-offset: 0.25em;
+}
+.compare-table thead .icon-button {
+  position: absolute;
+  top: var(--sp-5);
+  right: var(--sp-6);
+  background: var(--c-bg);
+}
+.compare-table .is-different td:not(:has(.is-missing)) {
+  font-weight: var(--fw-semibold);
+}
+.skeleton-block.is-table {
+  min-height: 28rem;
+}
+@media (max-width: 767px) {
+  .compare-table :is(tbody th, thead td) {
+    width: 6.5rem;
+    font-size: var(--fs-sm);
+  }
+}

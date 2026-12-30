@@ -2,6 +2,11 @@ package com.ndnt.services.impl.property;
 
 import com.ndnt.model.dto.request.PropertyRequestDTO;
 import com.ndnt.model.entity.PropertyEntity;
+import com.ndnt.model.entity.WardEntity;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -19,10 +24,16 @@ public final class PropertySearchSpecs {
                 return builder.and(predicates.toArray(new Predicate[0]));
             }
             if (searchDTO.getTitle() != null && !searchDTO.getTitle().isBlank()) {
-                predicates.add(builder.like(root.get("title"), "%" + searchDTO.getTitle().trim() + "%"));
+                predicates.add(likeIgnoreCase(builder, root.get("title"), "%" + searchDTO.getTitle().trim() + "%"));
             }
             if (searchDTO.getAddress() != null && !searchDTO.getAddress().isBlank()) {
-                predicates.add(builder.like(root.get("address"), "%" + searchDTO.getAddress().trim() + "%"));
+                String address = searchDTO.getAddress().trim();
+                Join<PropertyEntity, WardEntity> ward = root.join("ward", JoinType.LEFT);
+                // Khớp phần cuối tên khu vực để "Quận 1" không trả về "Quận 10".
+                predicates.add(builder.or(
+                        likeIgnoreCase(builder, root.get("address"), "%" + address + "%"),
+                        likeIgnoreCase(builder, ward.get("name"), "%" + address),
+                        likeIgnoreCase(builder, ward.join("district", JoinType.LEFT).get("name"), "%" + address)));
             }
             if (searchDTO.getDirection() != null && !searchDTO.getDirection().isBlank()) {
                 predicates.add(builder.equal(root.get("direction"), searchDTO.getDirection().trim()));
@@ -68,5 +79,10 @@ public final class PropertySearchSpecs {
             }
             return builder.and(predicates.toArray(new Predicate[0]));
         };
+    }
+
+    /** PostgreSQL phân biệt hoa thường khi LIKE. Để database hạ chữ cả hai vế cho cùng một quy tắc locale. */
+    private static Predicate likeIgnoreCase(CriteriaBuilder builder, Expression<String> field, String pattern) {
+        return builder.like(builder.lower(field), builder.lower(builder.literal(pattern)));
     }
 }

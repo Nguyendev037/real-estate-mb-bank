@@ -1,183 +1,250 @@
-import { Bath, BedDouble, Building2, ChevronLeft, CircleAlert, CircleCheck, Clock3, Compass, FileText, Layers3, LoaderCircle, MapPin, Pencil, Phone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { ArrowUp, Building2, ChevronLeft, CircleAlert, Phone, Share2 } from "lucide-react";
 import { useParams } from "react-router-dom";
 import { Link } from "../../components/ui/Navigation";
-import { usePropertyDetail } from "../../hooks/usePropertyDetail";
+import { PropertyRow } from "../../components/property/PropertyCard";
 import { PropertyGallery } from "../../components/property/PropertyGallery";
+import { SaveButton } from "../../components/property/SaveButton";
+import { SkeletonBlock } from "../../components/ui/Skeleton";
 import { State } from "../../components/ui/State";
-import { formatDate, formatMoney, statusLabel } from "../../utils/format";
+import { toast } from "../../components/ui/toast";
+import { AppointmentForm } from "../../entities/appointment/AppointmentForm";
+import { useCatalog } from "../../entities/need/useCatalog";
+import { useAssistant } from "../../features/assistant/context";
+import { CompareToggle } from "../../features/compare/CompareToggle";
 import { useChat } from "../../features/live-chat/context";
 import { PropertyChat } from "../../features/live-chat/PropertyChat";
-import { AppointmentForm } from "../../entities/appointment/AppointmentForm";
+import { LoanEstimate } from "../../features/search/LoanEstimate";
+import { NeedMatch } from "../../features/search/NeedMatch";
+import { ListingReviewCard } from "../../features/seller-tools/ListingReviewCard";
+import { usePropertyDetail } from "../../hooks/usePropertyDetail";
+import { propertyApi } from "../../services/api/property/propertyApi";
+import type { Property } from "../../types";
+import { formatArea, formatMoney, formatPlace } from "../../utils/format";
+
+const QUESTIONS = ["Tin này còn thiếu thông tin gì?", "Pháp lý ghi thế nào?", "Tôi nên hỏi người đăng điều gì?"];
+const MISSING = <span className="is-missing">Người đăng chưa ghi</span>;
 
 export function PropertyDetailPage({ owned = false }: { owned?: boolean }) {
   const { id = "" } = useParams();
-  const chat = useChat();
-  const { property, error } = usePropertyDetail(id, owned);
+  const { property, failed, missing, retry } = usePropertyDetail(id, owned);
   const backTo = owned ? "/seller/properties" : "/properties";
-  if (error)
+
+  if (!property) {
     return (
-      <div className="container narrow page-space">
-        <State
-          icon={<Building2 />}
-          title="Không thể mở tin này"
-          text={error}
-          action={
-            <Link className="button button-secondary" to={backTo}>
-              Về danh sách
-            </Link>
-          }
-        />
+      <div className={owned ? "detail-page" : "page-shell detail-page"}>
+        <div className="container">
+          {failed ? missing ? (
+            <State icon={<Building2 />} title="Tin này không còn hiển thị" text="Người đăng có thể đã gỡ hoặc đang sửa tin."
+              action={<Link className="button button-primary" to={backTo}>{owned ? "Về danh sách tin" : "Xem tin khác"}</Link>} />
+          ) : (
+            <State tone="error" icon={<CircleAlert />} title="Chưa mở được tin" text="Kiểm tra kết nối mạng rồi thử lại."
+              action={<button type="button" className="button button-secondary" onClick={retry}>Thử lại</button>} />
+          ) : (
+            <><SkeletonBlock className="is-gallery" /><SkeletonBlock /></>
+          )}
+        </div>
       </div>
     );
-  if (!property)
-    return (
-      <div className="detail-loading">
-        <LoaderCircle className="spin" /> Đang tải thông tin...
-      </div>
-    );
-  const transactionType = property.typeId === 2 ? "Cho thuê" : "Mua bán";
-  const displayedType = owned
-    ? property.typeName || (property.typeId ? transactionType : "Chưa cập nhật")
-    : transactionType;
-  const rejected = property.status === "Từ chối";
-  const reviewTone = rejected ? "rejected" : property.status === "Chờ duyệt" ? "pending"
-    : property.status === "Đang mở bán" ? "approved" : "neutral";
-  const ReviewIcon = { rejected: CircleAlert, pending: Clock3, approved: CircleCheck, neutral: FileText }[reviewTone];
+  }
+
   return (
-    <div className="page-shell detail-page">
+    <div className={owned ? "detail-page" : "page-shell detail-page"}>
+      <title>{`${property.title} | Nhà Thật`}</title>
       <div className="container">
-        <Link className="back-link" to={backTo}>
-          <ChevronLeft /> {owned ? "Tin đăng của tôi" : "Quay lại kết quả"}
-        </Link>
+        <BackLink to={backTo} label={owned ? "Tin đăng của tôi" : "Xem tất cả tin"} />
         <PropertyGallery key={property.id} property={property} />
         <div className="detail-layout">
           <article>
-            <div className="detail-kicker">
-              <span>{displayedType}</span>
-              <span>Mã tin #{property.id}</span>
-            </div>
-            <h1>{property.title}</h1>
-            <p className="detail-location">
-              <MapPin />
-              {property.addressDetail ||
-                property.address ||
-                property.city ||
-                "Địa chỉ đang cập nhật"}
-            </p>
-            <div className="detail-price">{owned && property.price != null
-              ? new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 2 }).format(property.price)
-              : formatMoney(property.price)}</div>
-            <div className="detail-stats">
-              <div>
-                <Compass />
-                <strong>{property.area ?? "—"} m²</strong>
-                <span>Diện tích</span>
-              </div>
-              <div>
-                <BedDouble />
-                <strong>{property.bedroomCount ?? "—"}</strong>
-                <span>Phòng ngủ</span>
-              </div>
-              <div>
-                <Bath />
-                <strong>{property.bathroomCount ?? "—"}</strong>
-                <span>Phòng tắm</span>
-              </div>
-              <div>
-                <Layers3 />
-                <strong>{property.floorCount ?? "—"}</strong>
-                <span>Số tầng</span>
-              </div>
-            </div>
-            <section className="detail-section">
-              <h2>Mô tả bất động sản</h2>
-              <p>
-                {property.description ||
-                  "Chủ tin chưa cập nhật mô tả chi tiết."}
-              </p>
-            </section>
-            <section className="detail-section">
-              <h2>Thông tin bổ sung</h2>
-              <dl className="facts">
-                <div>
-                  <dt>Hướng</dt>
-                  <dd>{property.direction || "Chưa cập nhật"}</dd>
-                </div>
-                <div>
-                  <dt>Pháp lý</dt>
-                  <dd>{property.legal || "Chưa cập nhật"}</dd>
-                </div>
-                <div>
-                  <dt>{owned ? "Phân khúc" : "Loại hình"}</dt>
-                  <dd>
-                    {property.categoryName ||
-                      (!owned && property.typeName) ||
-                      "Chưa cập nhật"}
-                  </dd>
-                </div>
-                {owned && <div>
-                  <dt>Địa chỉ đã nhập</dt>
-                  <dd>{property.address || "Chưa cập nhật"}</dd>
-                </div>}
-                {owned && property.city && <div>
-                  <dt>Tỉnh/thành phố</dt>
-                  <dd>{property.city}</dd>
-                </div>}
-              </dl>
-            </section>
-          </article>
-          {owned ? (
-            <aside className="listing-review-card" aria-labelledby="listing-review-status">
-              <header className="listing-review-header">
-                <h2 id="listing-review-status">Trạng thái tin</h2>
-                <span className={`listing-review-badge is-${reviewTone}`}>
-                  <ReviewIcon size={16} aria-hidden="true" />
-                  {statusLabel(property.status)}
-                </span>
-              </header>
-              <dl className="listing-review-dates">
-                <div><dt>Ngày đăng</dt><dd>{formatDate(property.createdDate)}</dd></div>
-                {property.reviewedAt && <div><dt>Lần xét duyệt gần nhất</dt><dd>{formatDate(property.reviewedAt)}</dd></div>}
-              </dl>
-              {rejected && (
-                <div className="listing-review-actions">
-                  {property.rejectionReason && <section className="listing-review-reason">
-                    <h3>Lý do từ chối</h3>
-                    <p>{property.rejectionReason}</p>
-                  </section>}
-                  <Link className="button button-primary full" to={`/seller/properties/${property.id}/edit`}>
-                    <Pencil size={16} aria-hidden="true" /> Sửa và gửi lại
-                  </Link>
-                </div>
-              )}
-            </aside>
-          ) : <aside className="contact-card">
-            <span className="eyebrow">Liên hệ chủ tin</span>
-            <h3>{property.userFullname || "Chủ bất động sản"}</h3>
-            <p>{property.userEmail || "Email chưa cập nhật"}</p>
-            {property.userPhone ? (
-              <a
-                className="button button-accent full"
-                href={`tel:${property.userPhone}`}
-              >
-                <Phone /> Gọi {property.userPhone}
-              </a>
+            <Summary property={property} owned={owned} />
+            {owned ? (
+              <Facts property={property} owned />
             ) : (
-              <button className="button button-muted full" disabled>
-                <Phone /> Chưa có số điện thoại
-              </button>
+              <BuyerSections property={property} />
             )}
-            {property.userId && property.userId !== chat.profile?.id ? <PropertyChat key={`${property.id}:${property.userId}`}
-              propertyId={property.id} partnerId={property.userId} partnerName={property.userFullname}
-              propertyTitle={property.title} disabled={!chat.profile} />
-              : property.userId === chat.profile?.id ? <Link className="button button-secondary full" to="/seller/customers">Xem khách quan tâm</Link> : <p>Chưa thể mở chat với chủ tin này.</p>}
-            {property.userId && chat.profile && property.userId !== chat.profile.id &&
-              <AppointmentForm key={`appointment:${property.id}:${chat.profile.id}`} propertyId={property.id} onBooked={() => chat.refresh()} />}
-            <small>Hãy xác minh thông tin trước khi thực hiện giao dịch.</small>
-          </aside>}
+          </article>
+          {owned ? <ListingReviewCard property={property} /> : <Contact property={property} />}
         </div>
+        {!owned && <Nearby property={property} />}
       </div>
     </div>
   );
 }
 
+/** Quay lại đúng trang vừa xem khi có thể, để giữ bộ lọc và vị trí cuộn. */
+function BackLink({ to, label }: { to: string; label: string }) {
+  const internal = window.history.state?.idx > 0;
+  return internal
+    ? <button type="button" className="back-link" onClick={() => window.history.back()}><ChevronLeft aria-hidden="true" /> Quay lại</button>
+    : <Link className="back-link" to={to}><ChevronLeft aria-hidden="true" /> {label}</Link>;
+}
+
+function Summary({ property, owned }: { property: Property; owned: boolean }) {
+  const type = property.typeId === 2 ? "Cho thuê" : "Mua bán";
+  const area = formatArea(property.area);
+  const unitPrice = property.typeId !== 2 && property.price && property.area ? property.price / property.area : undefined;
+
+  async function share() {
+    const url = `${window.location.origin}/properties/${property.id}`;
+    try {
+      if (navigator.share) await navigator.share({ title: property.title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        toast("Đã chép đường dẫn của tin.");
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) toast("Chưa chia sẻ được. Hãy chép đường dẫn trên trình duyệt.");
+    }
+  }
+
+  return (
+    <header className="detail-summary">
+      <h1>{property.title}</h1>
+      <p className="detail-location">{formatPlace(property) || property.city || "Địa chỉ đang cập nhật"}</p>
+      <p className="detail-price"><strong>{formatMoney(property.price)}</strong>{area && <span>{area}</span>}</p>
+      {unitPrice && <p className="detail-unit">Khoảng {formatMoney(Math.round(unitPrice))} mỗi m², lấy giá chia cho diện tích trên tin.</p>}
+      <div className="detail-actions">
+        <span className="chip is-static">{owned ? property.typeName || type : type}</span>
+        <span className="detail-code">Mã tin {property.id}</span>
+        {!owned && <>
+          <SaveButton propertyId={property.id} labelled />
+          <button type="button" className="button button-secondary button-small" onClick={share}><Share2 aria-hidden="true" /> Chia sẻ</button>
+          <CompareToggle propertyId={property.id} />
+        </>}
+      </div>
+    </header>
+  );
+}
+
+function Facts({ property, owned = false }: { property: Property; owned?: boolean }) {
+  const rows: [string, ReactNode][] = [
+    ["Diện tích", formatArea(property.area)],
+    ["Phòng ngủ", property.bedroomCount],
+    ["Phòng tắm", property.bathroomCount],
+    ["Số tầng", property.floorCount],
+    ["Hướng", property.direction],
+    ["Pháp lý", property.legal],
+    ["Phân khúc", property.categoryName],
+  ];
+  if (owned) rows.push(["Địa chỉ đã nhập", property.address], ["Tỉnh/thành phố", property.city]);
+  return (
+    <>
+      <section className="detail-section" aria-labelledby="detail-facts">
+        <h2 id="detail-facts">Thông tin trên tin</h2>
+        <dl className="detail-facts">
+          {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || MISSING}</dd></div>)}
+        </dl>
+      </section>
+      <section className="detail-section" aria-labelledby="detail-description">
+        <h2 id="detail-description">Mô tả</h2>
+        <p className="detail-description">{property.description || "Người đăng chưa viết mô tả."}</p>
+      </section>
+    </>
+  );
+}
+
+function BuyerSections({ property }: { property: Property }) {
+  const { ask } = useAssistant();
+  const { catalog } = useCatalog();
+  const [question, setQuestion] = useState("");
+  const about = { id: property.id, title: property.title };
+  const send = (text: string) => ask({ property: about, question: text, send: true });
+  return (
+    <>
+      <NeedMatch property={property} catalog={catalog} onAsk={send} />
+      <Facts property={property} />
+      <section className="detail-section" aria-labelledby="detail-ask">
+        <h2 id="detail-ask">Hỏi trợ lý AI về tin này</h2>
+        <form className="ask-listing" onSubmit={(event) => {
+          event.preventDefault();
+          if (!question.trim()) return;
+          send(question.trim());
+          setQuestion("");
+        }}>
+          <label className="sr-only" htmlFor="ask-listing">Câu hỏi về tin này</label>
+          <input id="ask-listing" value={question} maxLength={1000} placeholder="Ví dụ: có chỗ để ô tô không?" autoComplete="off" onChange={(event) => setQuestion(event.target.value)} />
+          <button type="submit" className="button button-primary" disabled={!question.trim()}>Hỏi <ArrowUp aria-hidden="true" /></button>
+        </form>
+        <ul className="ask-suggestions">
+          {QUESTIONS.map((item) => <li key={item}><button type="button" className="chip" onClick={() => send(item)}>{item}</button></li>)}
+        </ul>
+        <p className="detail-note">AI chỉ biết những gì ghi trên tin và có thể trả lời sai.</p>
+      </section>
+      {property.typeId !== 2 && <LoanEstimate />}
+    </>
+  );
+}
+
+function Contact({ property }: { property: Property }) {
+  const chat = useChat();
+  const own = property.userId !== undefined && property.userId === chat.profile?.id;
+  const card = useRef<HTMLElement>(null);
+  const [cardVisible, setCardVisible] = useState(false);
+
+  useEffect(() => {
+    if (!card.current) return;
+    const observer = new IntersectionObserver(([entry]) => setCardVisible(entry.isIntersecting), { threshold: 0.35 });
+    observer.observe(card.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const openChat = () => {
+    const button = card.current?.querySelector<HTMLButtonElement>("[aria-haspopup='dialog']");
+    if (button && !button.disabled) button.click();
+    else card.current?.scrollIntoView({ block: "center" });
+  };
+
+  return (
+    <>
+      <aside className="contact-card" ref={card} aria-labelledby="contact-title">
+        <h2 id="contact-title">{own ? "Đây là tin của bạn" : property.userFullname || "Người đăng tin"}</h2>
+        {own ? (
+          <><p>Xem ai đang quan tâm và trả lời họ.</p><Link className="button button-primary full" to="/seller/customers">Xem khách quan tâm</Link></>
+        ) : (
+          <>
+            <p>Người đăng tin này</p>
+            {property.userId ? (
+              <PropertyChat key={`${property.id}:${property.userId}`} propertyId={property.id} partnerId={property.userId}
+                partnerName={property.userFullname} propertyTitle={property.title} disabled={!chat.profile} />
+            ) : <p>Chưa mở được tin nhắn với người đăng này.</p>}
+            {property.userPhone && <a className="button button-secondary full" href={`tel:${property.userPhone}`}><Phone aria-hidden="true" /> Gọi {property.userPhone}</a>}
+            {property.userId && chat.profile && (
+              <AppointmentForm key={`appointment:${property.id}:${chat.profile.id}`} propertyId={property.id} onBooked={() => chat.refresh()} />
+            )}
+            <small>Xác minh giấy tờ và người bán trước khi đặt cọc.</small>
+          </>
+        )}
+      </aside>
+      {!own && (
+        <div className="detail-bar" hidden={cardVisible}>
+          <strong>{formatMoney(property.price)}</strong>
+          {property.userPhone && <a className="button button-secondary" href={`tel:${property.userPhone}`} aria-label={`Gọi ${property.userPhone}`}><Phone aria-hidden="true" /> Gọi</a>}
+          {property.userId && <button type="button" className="button button-primary" onClick={openChat}>Nhắn tin</button>}
+        </div>
+      )}
+    </>
+  );
+}
+
+function Nearby({ property }: { property: Property }) {
+  const [items, setItems] = useState<Property[]>([]);
+  const { id, districtId, typeId } = property;
+  useEffect(() => {
+    if (!districtId) return;
+    let active = true;
+    const params = new URLSearchParams({ page: "1", limit: "5", districtId: String(districtId) });
+    if (typeId) params.set("typeId", String(typeId));
+    propertyApi.list(params)
+      .then((page) => { if (active) setItems(page.content.filter((item) => item.id !== id).slice(0, 4)); })
+      .catch(() => { if (active) setItems([]); });
+    return () => { active = false; };
+  }, [id, districtId, typeId]);
+  if (!items.length) return null;
+  return (
+    <section className="detail-nearby" aria-labelledby="detail-nearby">
+      <h2 id="detail-nearby">Tin cùng khu vực</h2>
+      <div>{items.map((item) => <PropertyRow key={item.id} property={item} />)}</div>
+    </section>
+  );
+}

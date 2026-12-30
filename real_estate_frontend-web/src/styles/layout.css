@@ -1,0 +1,480 @@
+.container {
+  width: min(var(--container), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.container.narrow {
+  width: min(var(--container-narrow), 100% - 2 * var(--gutter));
+}
+.page-shell {
+  min-height: 70vh;
+  padding-block: var(--sp-8) var(--section-y);
+}
+.page-space {
+  padding-block: var(--sp-16);
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4) var(--sp-8);
+  margin-bottom: var(--sp-8);
+}
+.page-header h1 {
+  margin: 0;
+}
+.page-header p {
+  max-width: var(--measure);
+  margin: var(--sp-2) 0 0;
+  color: var(--c-ink-2);
+}
+
+/* Logo */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h-sm);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-heading);
+  line-height: 1;
+  white-space: nowrap;
+}
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  color: var(--c-brand);
+}
+.logo em {
+  font-style: normal;
+  text-decoration: underline;
+  text-decoration-color: var(--c-brand);
+  text-decoration-thickness: var(--mark-w);
+  text-underline-offset: var(--mark-gap);
+}
+
+/* Đầu trang công khai */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  height: var(--header-h);
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-bg);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  width: min(var(--container), 100% - 2 * var(--gutter));
+  height: 100%;
+  margin-inline: auto;
+}
+.main-nav {
+  display: flex;
+  align-self: stretch;
+  gap: var(--sp-6);
+  margin-right: auto;
+}
+.main-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 24px;
+  font-weight: var(--fw-medium);
+}
+.main-nav a::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: var(--mark-w);
+  background: var(--c-brand);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.main-nav a.active {
+  font-weight: var(--fw-semibold);
+}
+.main-nav a.active::after {
+  transform: none;
+}
+@media (hover: hover) {
+  .main-nav a:hover {
+    color: var(--c-brand-ink);
+  }
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.header-actions .ask-button {
+  margin-right: var(--sp-2);
+}
+.account-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: var(--control-h-sm);
+  min-height: var(--control-h-sm);
+  margin-left: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.account-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--r-round);
+  background: var(--c-bg-sunken);
+  color: var(--c-ink-2);
+}
+.account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-avatar svg {
+  width: 20px;
+  height: 20px;
+}
+.account-username {
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu-button {
+  display: none;
+}
+
+/* Thanh điều hướng dưới, chỉ có trên điện thoại */
+.bottom-nav {
+  display: none;
+}
+
+/* Chân trang */
+.site-footer {
+  padding-block: var(--sp-16) var(--sp-8);
+  background: var(--c-night);
+  color: var(--c-on-night);
+}
+.site-footer :focus-visible {
+  outline-color: var(--c-focus-inverse);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+  gap: var(--sp-10);
+}
+.footer-grid h2 {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-md);
+}
+.footer-grid p {
+  max-width: 22rem;
+  margin: var(--sp-4) 0 0;
+  color: var(--c-on-night-2);
+}
+.footer-links {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+}
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--c-on-night-2);
+}
+.footer-links small {
+  color: var(--c-on-night-2);
+  font-size: var(--fs-sm);
+}
+.footer-links small + a {
+  color: var(--c-on-night);
+  font-weight: var(--fw-semibold);
+}
+@media (hover: hover) {
+  .footer-links a:hover {
+    color: var(--c-on-night);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-6);
+  margin-top: var(--sp-12);
+  color: var(--c-on-night-2);
+  font-size: var(--fs-sm);
+}
+.footer-bottom strong {
+  color: var(--c-on-night);
+  font-weight: var(--fw-semibold);
+}
+
+/* Khung người bán */
+.seller-shell {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+.seller-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  height: 100vh;
+  padding: var(--sp-6) var(--sp-4);
+  border-right: 1px solid var(--c-line);
+  background: var(--c-bg);
+}
+.seller-sidebar .logo {
+  padding-inline: var(--sp-3);
+}
+.seller-sidebar nav {
+  display: grid;
+  gap: var(--sp-1);
+}
+.seller-sidebar nav a {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-sm);
+  color: var(--c-ink-2);
+  font-weight: var(--fw-medium);
+}
+.seller-sidebar nav a.active {
+  color: var(--c-brand-ink);
+  font-weight: var(--fw-semibold);
+}
+.seller-nav-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.seller-nav-content svg {
+  width: 20px;
+  height: 20px;
+}
+.seller-nav-indicator {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--c-brand-soft);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .seller-sidebar nav a:not(.active):hover {
+    background: var(--c-bg-subtle);
+    color: var(--c-ink);
+  }
+}
+.seller-sidebar-end {
+  display: grid;
+  gap: var(--sp-1);
+  margin-top: auto;
+}
+.seller-ask,
+.seller-sidebar .back-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.seller-ask svg {
+  width: 20px;
+  height: 20px;
+}
+@media (hover: hover) {
+  .seller-ask:hover {
+    background: var(--c-bg-subtle);
+    color: var(--c-ink);
+  }
+}
+.seller-main {
+  min-width: 0;
+  padding: var(--sp-6) clamp(var(--sp-4), 3vw, var(--sp-10)) var(--sp-16);
+}
+.seller-chat-tools {
+  display: flex;
+  justify-content: flex-end;
+  min-height: var(--control-h-sm);
+}
+.seller-main > .route-content {
+  max-width: 72rem;
+}
+
+@media (max-width: 1100px) {
+  .header-inner {
+    gap: var(--sp-6);
+  }
+  .main-nav {
+    gap: var(--sp-5);
+  }
+  .account-username {
+    display: none;
+  }
+  .seller-shell {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  body:has(.bottom-nav) {
+    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+  }
+  .page-shell {
+    padding-block: var(--sp-5) var(--sp-12);
+  }
+  .header-inner {
+    gap: var(--sp-2);
+  }
+  .header-actions {
+    margin-left: auto;
+  }
+  .header-actions .ask-button,
+  .header-actions .saved-link,
+  .header-actions .account-link {
+    display: none;
+  }
+  .menu-button {
+    display: inline-grid;
+    margin-right: calc(var(--sp-2) * -1);
+  }
+  .main-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: none;
+    gap: 0;
+    padding: var(--sp-2) var(--gutter) var(--sp-4);
+    border-bottom: 1px solid var(--c-line);
+    background: var(--c-bg);
+    box-shadow: var(--sh-2);
+  }
+  .main-nav.is-open {
+    display: grid;
+  }
+  .main-nav a {
+    min-height: var(--control-h);
+    font-size: var(--fs-lg);
+  }
+  .main-nav a::after {
+    display: none;
+  }
+  .main-nav a.active {
+    color: var(--c-brand-ink);
+  }
+  .bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-bottom-nav);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--c-line);
+    background: var(--c-bg);
+  }
+  .bottom-nav a,
+  .bottom-nav button {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--sp-1);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--c-ink-2);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    line-height: 1.2;
+  }
+  .bottom-nav svg {
+    width: 22px;
+    height: 22px;
+  }
+  .bottom-nav .active {
+    color: var(--c-brand-ink);
+    font-weight: var(--fw-semibold);
+  }
+  .bottom-nav .active::before {
+    position: absolute;
+    inset: -1px 25% auto;
+    height: var(--mark-w);
+    background: var(--c-brand);
+    content: "";
+  }
+  .site-footer {
+    padding-block: var(--sp-10) var(--sp-8);
+  }
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-8) var(--sp-4);
+  }
+  .footer-grid > :first-child,
+  .footer-grid > :last-child {
+    grid-column: 1 / -1;
+  }
+  .footer-links a {
+    min-height: var(--control-h-sm);
+  }
+  .seller-shell {
+    display: block;
+  }
+  .seller-sidebar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+    padding: 0 calc(var(--gutter) + var(--sp-12)) 0 var(--gutter);
+    border-right: 0;
+    border-bottom: 1px solid var(--c-line);
+    z-index: var(--z-header);
+  }
+  .seller-sidebar .logo {
+    padding: 0;
+  }
+  .seller-sidebar nav,
+  .seller-ask {
+    display: none;
+  }
+  .seller-sidebar-end {
+    margin-top: 0;
+  }
+  .seller-sidebar .back-link {
+    padding: 0;
+    gap: var(--sp-1);
+    white-space: nowrap;
+  }
+  .seller-main {
+    padding: var(--sp-3) var(--gutter) var(--sp-12);
+  }
+  .seller-chat-tools {
+    position: fixed;
+    top: calc((var(--header-h) - var(--control-h-sm)) / 2);
+    right: var(--gutter);
+    z-index: calc(var(--z-header) + 1);
+  }
+}

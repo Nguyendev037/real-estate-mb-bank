@@ -1,0 +1,15 @@
+import { House } from "lucide-react";
+import { Link } from "../ui/Navigation";
+
+export function Logo() {
+  return (
+    <Link className="logo" to="/" aria-label="Nhà Thật — trang chủ">
+      <span className="logo-mark">
+        <House size={20} strokeWidth={1.8} />
+      </span>
+      <span>
+        Nhà<em>Thật</em>
+      </span>
+    </Link>
+  );
+}

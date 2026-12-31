@@ -1,3 +1,26 @@
+/* Hanken Grotesk, giấy phép OFL, tự lưu trong public/fonts. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk-vietnamese.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: light;
 
@@ -38,27 +61,28 @@
   --c-focus-inverse: #ffffff;  /* dùng trên nền night */
   --c-scrim: rgb(27 29 36 / 0.56);
 
-  /* 2. Chữ */
-  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  /* 2. Chữ: mỗi cỡ có một việc, cỡ liền kề khác nhau rõ */
+  --font-sans: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
-  --fw-bold: 700;
-  --fs-xs: 0.75rem;     /* 12: chỉ nhãn trên ảnh, số đếm, nhãn thanh dưới */
-  --fs-sm: 0.875rem;    /* 14 */
-  --fs-md: 1rem;        /* 16: thân chữ và mọi input */
-  --fs-lg: 1.125rem;    /* 18 */
-  --fs-xl: 1.25rem;     /* 20: giá trên card, h3 */
-  --fs-2xl: 1.5rem;     /* 24: h2 trang thao tác */
-  --fs-3xl: 1.875rem;   /* 30: h1 trang thao tác */
-  --fs-4xl: 2.375rem;   /* 38: h2 trang chủ, giá ở trang chi tiết */
-  --fs-display: clamp(2.375rem, 1.55rem + 3.6vw, 4.5rem); /* chỉ h1 trang chủ */
-  --lh-display: 1.16;   /* đủ chỗ cho dấu chồng: Ấ, Ỗ, Ự */
+  --fw-bold: 650;       /* chỉ logo */
+  --fs-xs: 0.75rem;     /* 12: nhãn trên ảnh, số đếm, nhãn thanh dưới */
+  --fs-sm: 0.8125rem;   /* 13: địa chỉ, thông số, ghi chú */
+  --fs-md: 0.9375rem;   /* 15: thân chữ, menu, nút, tiêu đề thẻ */
+  --fs-input: 0.9375rem; /* 16 trên màn hình cảm ứng, để iPhone không tự phóng to */
+  --fs-lg: 1.0625rem;   /* 17: giá trên thẻ, câu dẫn */
+  --fs-xl: 1.1875rem;   /* 19: h3, giá thẻ ngang */
+  --fs-2xl: 1.375rem;   /* 22: h2 trang thao tác */
+  --fs-3xl: 1.625rem;   /* 26: h1 trang thao tác */
+  --fs-4xl: 2rem;       /* 32: h2 trang chủ, giá ở trang chi tiết */
+  --fs-display: clamp(2.125rem, 1.55rem + 2.5vw, 3.5rem); /* chỉ h1 trang chủ */
+  --lh-display: 1.12;   /* đủ chỗ cho dấu chồng: Ấ, Ỗ, Ự */
   --lh-heading: 1.25;
   --lh-snug: 1.4;
   --lh-body: 1.6;
-  --ls-display: -0.03em;
-  --ls-heading: -0.015em;
+  --ls-display: -0.028em;
+  --ls-heading: -0.014em;
   --measure: 68ch;
 
   /* 3. Khoảng cách, bậc 4px */
@@ -80,11 +104,11 @@
   --container: 80rem;
   --container-narrow: 45rem;
   --gutter: clamp(1rem, 0.5rem + 2.2vw, 2rem);
-  --header-h: 4.5rem;
+  --header-h: 4rem;
   --bottom-nav-h: 4rem;
   --assistant-w: 25rem;
-  --control-h: 3rem;       /* 48 */
-  --control-h-sm: 2.75rem; /* 44, mức chạm nhỏ nhất */
+  --control-h: 2.75rem;    /* 44 */
+  --control-h-sm: 2.375rem; /* 38 với chuột; 44 trên màn hình cảm ứng */
 
   /* 5. Bo góc: không có dạng viên thuốc */
   --r-xs: 4px;    /* nhãn trên ảnh, badge */
@@ -125,5 +149,12 @@
 @media (max-width: 767px) {
   :root {
     --header-h: 3.75rem;
+  }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  :root {
+    --fs-input: 1rem;
+    --control-h: 3rem;
+    --control-h-sm: 2.75rem;
   }
 }

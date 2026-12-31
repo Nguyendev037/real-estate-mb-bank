@@ -35,36 +35,31 @@ public class PasswordResetApiController {
     public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, BindingResult bindingResult) {
         ApiValidationException.checkFieldMap(bindingResult);
 
-        UserEntity user = this.userService.findEntityByIdentifier(request.getIdentifier());
-        if (user == null) {
-            throw AuthApiException.payload(HttpStatus.NOT_FOUND,
-                    Map.of("message", "Không tìm thấy tài khoản với thông tin đã nhập!"),
-                    "Không tìm thấy tài khoản với thông tin đã nhập!");
-        }
-
-        if (user.getEmail() == null || user.getEmail().isBlank()) {
-            throw AuthApiException.payload(HttpStatus.CONFLICT, Map.of(
-                    "status", "EMAIL_NOT_CONFIGURED",
-                    "message", "Tài khoản chưa có email khôi phục. Vui lòng liên hệ bộ phận hỗ trợ."
-            ), "EMAIL_NOT_CONFIGURED");
-        }
-        String targetEmail = user.getEmail().trim();
-        String otp = this.otpService.generateOtp(request.getIdentifier(), targetEmail);
-        try {
-            this.emailService.sendOtpEmail(targetEmail, otp, user.getFullname());
-        } catch (IllegalStateException failure) {
+        if (!this.emailService.isAvailable()) {
             throw AuthApiException.payload(HttpStatus.SERVICE_UNAVAILABLE, Map.of(
                     "status", "EMAIL_UNAVAILABLE",
                     "message", "Chưa thể gửi mã OTP lúc này. Vui lòng thử lại sau."
             ), "EMAIL_UNAVAILABLE");
         }
 
+        UserEntity user = this.userService.findEntityByIdentifier(request.getIdentifier());
+        if (user != null && user.getEmail() != null && !user.getEmail().isBlank()) {
+            String targetEmail = user.getEmail().trim();
+            String otp = this.otpService.generateOtp(request.getIdentifier(), targetEmail);
+            try {
+                this.emailService.sendOtpEmail(targetEmail, otp, user.getFullname());
+            } catch (IllegalStateException failure) {
+                // EmailService đã ghi log. Báo lỗi ở đây sẽ cho biết tài khoản nào có thật.
+            }
+        }
+
+        String maskedEmail = "email của bạn";
         ForgotPasswordResponse response = ForgotPasswordResponse.builder()
                 .status("OTP_SENT")
                 .hasEmail(true)
-                .maskedEmail(maskEmail(targetEmail))
+                .maskedEmail(maskedEmail)
                 .identifier(request.getIdentifier())
-                .message("Mã xác thực OTP đã được gửi đến email " + maskEmail(targetEmail) + ". Vui lòng kiểm tra hộp thư!")
+                .message("Mã xác thực OTP đã được gửi đến " + maskedEmail + ". Vui lòng kiểm tra hộp thư!")
                 .build();
 
         return ResponseEntity.ok(response);
@@ -103,12 +98,9 @@ public class PasswordResetApiController {
         }
 
         try {
-            String emailToUpdate = request.getEmail();
-            if (emailToUpdate == null || emailToUpdate.trim().isEmpty()) {
-                emailToUpdate = this.otpService.getTargetEmail(request.getIdentifier());
-            }
-
-            this.userService.resetPassword(request.getIdentifier(), request.getNewPassword(), emailToUpdate);
+            // Bỏ qua email client gửi: đổi email là việc của trang hồ sơ, sau khi đăng nhập.
+            this.userService.resetPassword(request.getIdentifier(), request.getNewPassword(),
+                    this.otpService.getTargetEmail(request.getIdentifier()));
             this.otpService.clear(request.getIdentifier());
 
             return ResponseEntity.ok(Map.of(
@@ -125,16 +117,4 @@ public class PasswordResetApiController {
         }
     }
 
-    private static String maskEmail(String email) {
-        if (email == null || !email.contains("@")) {
-            return email;
-        }
-        int atIndex = email.indexOf("@");
-        String name = email.substring(0, atIndex);
-        String domain = email.substring(atIndex);
-        if (name.length() <= 2) {
-            return name.charAt(0) + "***" + domain;
-        }
-        return name.substring(0, 2) + "***" + domain;
-    }
 }

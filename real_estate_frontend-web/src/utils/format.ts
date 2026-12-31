@@ -9,6 +9,12 @@ export function formatMoney(value?: number) {
   return `${number(value, 0)} đ`;
 }
 
+/** Tin thuê trong dữ liệu gốc đều ghi giá theo tháng, form đăng tin cũng hỏi giá mỗi tháng. */
+export const isMonthly = (property: { typeId?: number; price?: number }) => property.typeId === 2 && Boolean(property.price);
+
+export const formatPrice = (property: { typeId?: number; price?: number }) =>
+  `${formatMoney(property.price)}${isMonthly(property) ? "/tháng" : ""}`;
+
 export function formatArea(value?: number) {
   return value ? `${number(value, 2)} m²` : undefined;
 }

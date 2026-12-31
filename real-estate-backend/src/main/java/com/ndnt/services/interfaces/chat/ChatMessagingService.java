@@ -20,9 +20,9 @@ public interface ChatMessagingService {
     ) {
     }
 
-    void dispatchChatMessage(ChatMessageDTO messageDTO);
+    void dispatchChatMessage(String username, ChatMessageDTO messageDTO);
 
-    void dispatchAcceptance(ChatMessageDTO messageDTO);
+    void dispatchAcceptance(String username, ChatMessageDTO messageDTO);
 
     List<ConversationSummary> listConversations(String username);
 

@@ -37,8 +37,12 @@ public class ResendMailClient {
         return RestClient.builder().baseUrl("https://api.resend.com").requestFactory(factory).build();
     }
 
+    public boolean isConfigured() {
+        return !apiKey.isBlank() && !from.isBlank();
+    }
+
     public void send(String recipient, String subject, String text, String html, String idempotencyKey) {
-        if (apiKey.isBlank() || from.isBlank()) {
+        if (!isConfigured()) {
             throw new IllegalStateException("RESEND_API_KEY and RESEND_FROM must be configured");
         }
         var request = client.post().uri("/emails")

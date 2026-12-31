@@ -48,6 +48,7 @@ public class APIUserControllerTest {
         userDTO.setId(1);
         userDTO.setUsername("testuser");
         userDTO.setEmail("test@gmail.com");
+        userDTO.setPassword("$2a$10$hash");
 
         when(userService.findByUsername("testuser")).thenReturn(userDTO);
 
@@ -55,7 +56,8 @@ public class APIUserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Success"))
                 .andExpect(jsonPath("$.data.username").value("testuser"))
-                .andExpect(jsonPath("$.data.email").value("test@gmail.com"));
+                .andExpect(jsonPath("$.data.email").value("test@gmail.com"))
+                .andExpect(jsonPath("$.data.password").doesNotExist());
 
         verify(userService, times(1)).findByUsername("testuser");
     }

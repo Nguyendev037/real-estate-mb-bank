@@ -7,6 +7,7 @@ import { session } from "../services/api/core/session";
 import { favoriteApi } from "../services/api/favorite/favoriteApi";
 import { Logo } from "../components/brand/Logo";
 import { useAuthenticated } from "../hooks/useAuthenticated";
+import { useRole, worksInAdmin } from "../hooks/useRole";
 import type { UserProfile } from "../types";
 import { ChatNotifications } from "../features/live-chat/ChatNotifications";
 import { useAssistant } from "../features/assistant/context";
@@ -22,6 +23,7 @@ export function Header() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const assistant = useAssistant();
   const authenticated = useAuthenticated();
+  const role = useRole();
   const location = useLocation();
   const propertyType = new URLSearchParams(location.search).get("typeId");
   const currentToken = session.token || "";
@@ -84,7 +86,9 @@ export function Header() {
             );
           })}
           <NavLink to="/seller/overview" onClick={closeNavigation}>Người bán</NavLink>
+          <NavLink to="/gioi-thieu" onClick={closeNavigation}>Giới thiệu</NavLink>
           <NavLink to="/faq" onClick={closeNavigation}>Hỗ trợ</NavLink>
+          {worksInAdmin(role) && <Link to="/admin" onClick={closeNavigation}>Quản trị</Link>}
         </nav>
         <div className="header-actions">
           <button type="button" className="button button-small button-secondary ask-button"

@@ -44,6 +44,10 @@ public interface InteractionRepository extends JpaRepository<InteractionEntity, 
 
     List<InteractionEntity> findByProperty_IdAndSender_Id(Integer propertyId, Integer senderId);
 
+    boolean existsByProperty_IdAndSender_Id(Integer propertyId, Integer senderId);
+
+    boolean existsByProperty_IdAndReceiver_Id(Integer propertyId, Integer receiverId);
+
     List<InteractionEntity> findByReceiver_IdOrderByIdDesc(Integer receiverId);
 
     List<InteractionEntity> findByReceiver_IdAndStatusOrderByIdDesc(Integer receiverId, Integer status);

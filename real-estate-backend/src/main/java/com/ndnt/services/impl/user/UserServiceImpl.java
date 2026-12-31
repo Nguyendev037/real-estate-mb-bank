@@ -1,11 +1,14 @@
 package com.ndnt.services.impl.user;
 
+import com.ndnt.model.entity.RoleEntity;
+import com.ndnt.controlleradvices.exceptions.PropertyProblem;
 import com.ndnt.services.interfaces.storage.ImageStorageService;
 import com.ndnt.controlleradvices.exceptions.StorageProblem;
 import com.ndnt.model.dto.ProfileUpdateDTO;
 import com.ndnt.controlleradvices.exceptions.DuplicateEmailException;
 import com.ndnt.controlleradvices.exceptions.DuplicatePhoneException;
 import com.ndnt.controlleradvices.exceptions.DuplicateUsernameException;
+import com.ndnt.controlleradvices.exceptions.InvalidUserException;
 import com.ndnt.converter.UserConverter;
 import com.ndnt.model.dto.UserAdminDTO;
 import com.ndnt.model.dto.UserDTO;
@@ -33,6 +36,8 @@ import java.util.*;
 @Service
 @Transactional
 public class UserServiceImpl implements UserService {
+    private static final String ADMIN = "ROLE_ADMIN";
+
     @Autowired
     private UserRepository userRepository;
 
@@ -140,6 +145,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteUser(Integer id) {
         UserEntity userEntity = this.userRepository.findById(id).get();
+        requireAnotherAdmin(userEntity);
         userEntity.setStatus(0);
         this.userRepository.save(userEntity);
     }
@@ -147,6 +153,9 @@ public class UserServiceImpl implements UserService {
     @Override
     public void createOrUpdateUser(UserAdminDTO userDTO) {
         UserEntity userEntity = this.userConverter.toUserEntity(userDTO);
+        if (userDTO.getId() != null && !(Integer.valueOf(1).equals(userEntity.getStatus()) && isAdminRole(userEntity.getRole()))) {
+            this.userRepository.findById(userDTO.getId()).ifPresent(this::requireAnotherAdmin);
+        }
         if (userDTO.getId() == null) {
             if (userDTO.getUsername() != null
                     && !userDTO.getUsername().isEmpty()
@@ -163,7 +172,10 @@ public class UserServiceImpl implements UserService {
                     && this.userRepository.existsByEmail(userDTO.getEmail().trim())) {
                 throw new DuplicateEmailException("Email người dùng đã tồn tại! Thử số khác!");
             }
-            userEntity.setPassword(this.bCryptPasswordEncoder.encode("123456"));
+            if (userDTO.getPassword() == null || userDTO.getPassword().isBlank()) {
+                throw new InvalidUserException("Vui lòng nhập mật khẩu khi tạo tài khoản!");
+            }
+            userEntity.setPassword(this.bCryptPasswordEncoder.encode(userDTO.getPassword()));
         } else {
             if (userDTO.getPassword() != null && !userDTO.getPassword().trim().isEmpty()) {
                 userEntity.setPassword(bCryptPasswordEncoder.encode(userDTO.getPassword()));
@@ -218,8 +230,10 @@ public class UserServiceImpl implements UserService {
                 throw new DuplicateEmailException("Email này đã tồn tại! Thử email khác!");
             }
 
+            newUser.setId(null);
             newUser.setPassword(bCryptPasswordEncoder.encode(userDTO.getPassword()));
             newUser.setRole(this.roleRepository.getByCode("ROLE_USER"));
+            newUser.setStatus(1);
 
             if (hasImage(userDTO.getFile())) {
                 newUser.setAvatar(imageStorage.uploadAvatar(userDTO.getFile()));
@@ -283,6 +297,19 @@ public class UserServiceImpl implements UserService {
         userRepository.saveAndFlush(user);
     }
 
+    private boolean isAdminRole(RoleEntity role) {
+        if (role == null) return false;
+        if (role.getId() == null) return ADMIN.equals(role.getCode());
+        return this.roleRepository.findById(role.getId()).filter(found -> ADMIN.equals(found.getCode())).isPresent();
+    }
+
+    /** Khóa hoặc hạ quyền quản trị viên cuối cùng thì không ai vào sửa lại được. */
+    private void requireAnotherAdmin(UserEntity user) {
+        if (Integer.valueOf(1).equals(user.getStatus()) && user.getRole() != null && ADMIN.equals(user.getRole().getCode())
+                && this.userRepository.countByStatusAndRole_Code(1, ADMIN) <= 1)
+            throw new PropertyProblem(409, "LAST_ADMIN", "Phải còn ít nhất một quản trị viên đang hoạt động.");
+    }
+
     private boolean hasImage(org.springframework.web.multipart.MultipartFile file) {
         return file != null && (!file.isEmpty() || (file.getOriginalFilename() != null && !file.getOriginalFilename().isBlank()));
     }
@@ -293,6 +320,11 @@ public class UserServiceImpl implements UserService {
             return null;
         }
         return this.userRepository.findByIdentifier(identifier.trim());
+    }
+
+    @Override
+    public UserEntity findEntityByEmail(String email) {
+        return email == null || email.isBlank() ? null : this.userRepository.findByEmail(email.trim());
     }
 
     @Override

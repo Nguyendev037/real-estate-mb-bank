@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { chatApi } from "../../services/api/chat/chatApi";
-import { loadMessages, questionForServer, saveMessages } from "./messages";
+import { runAction } from "./actions";
+import { loadMessages, questionForServer, saveMessages, withEvent } from "./messages";
 import type { AssistantMessage } from "./messages";
 
 export function useAssistantChat() {
@@ -55,7 +56,9 @@ export function useAssistantChat() {
     try {
       const properties = await chatApi.streamAnswer(questionForServer({ content, subject }), history, (chunk) => {
         if (!controller.signal.aborted) patch(answerId, (message) => ({ ...message, content: message.content + chunk }));
-      }, controller.signal);
+      }, controller.signal, (event) => {
+        if (!controller.signal.aborted) patch(answerId, (message) => withEvent(message, event));
+      });
       if (!controller.signal.aborted) patch(answerId, (message) => ({ ...message, properties, pending: false }));
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -75,6 +78,20 @@ export function useAssistantChat() {
     return true;
   }
 
+  /** Người dùng đồng ý hoặc từ chối việc trợ lý đề nghị. Mỗi đề nghị chỉ chạy một lần. */
+  async function decide(messageId: string, approve: boolean) {
+    const proposal = messages.find((message) => message.id === messageId)?.proposal;
+    if (!proposal || !["waiting", "failed"].includes(proposal.status)) return;
+    const update = (change: Partial<typeof proposal>) => patch(messageId, (message) => (message.proposal ? { ...message, proposal: { ...message.proposal, ...change } } : message));
+    if (!approve) return update({ status: "cancelled", result: "Đã bỏ qua." });
+    update({ status: "running", result: undefined });
+    try {
+      update({ status: "done", result: await runAction(proposal) });
+    } catch (error) {
+      update({ status: "failed", result: error instanceof Error ? error.message : "Chưa làm được. Hãy thử lại." });
+    }
+  }
+
   /** Bỏ câu trả lời lỗi cùng câu hỏi của nó để gửi lại. */
   function takeFailed(answerId: string) {
     const index = messages.findIndex((message) => message.id === answerId);
@@ -84,5 +101,5 @@ export function useAssistantChat() {
     return question;
   }
 
-  return { messages, sending, send, stop, clear, takeFailed };
+  return { messages, sending, send, stop, clear, takeFailed, decide };
 }

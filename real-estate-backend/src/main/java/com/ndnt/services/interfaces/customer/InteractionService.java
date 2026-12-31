@@ -14,6 +14,8 @@ public interface InteractionService {
 
     void createOrUpdateInteraction(InteractionDTO interactionDTO);
 
+    void createInteractionForUser(String username, InteractionDTO interactionDTO);
+
     void deleteInteraction(Integer id);
 
     List<InteractionDTO> getInteractionOfSender(Integer propertyId, Integer senderId);

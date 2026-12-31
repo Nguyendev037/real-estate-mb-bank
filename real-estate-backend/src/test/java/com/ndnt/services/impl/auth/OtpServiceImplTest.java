@@ -83,6 +83,36 @@ public class OtpServiceImplTest {
     }
 
     @Test
+    @DisplayName("validateOtp - Hủy mã OTP sau 5 lần nhập sai")
+    void validateOtp_FiveWrongAttemptsInvalidatesOtp() {
+        String key = "testuser";
+        String email = "test@gmail.com";
+        String otp = otpService.generateOtp(key, email);
+
+        for (int i = 0; i < 5; i++) {
+            assertFalse(otpService.validateOtp(key, "999999"));
+        }
+
+        assertFalse(otpService.validateOtp(key, otp));
+        assertNull(otpService.getResetToken(key));
+    }
+
+    @Test
+    @DisplayName("validateOtp - Vẫn chấp nhận mã đúng sau 4 lần nhập sai")
+    void validateOtp_CorrectAfterFourWrongAttempts() {
+        String key = "testuser";
+        String email = "test@gmail.com";
+        String otp = otpService.generateOtp(key, email);
+
+        for (int i = 0; i < 4; i++) {
+            assertFalse(otpService.validateOtp(key, "999999"));
+        }
+
+        assertTrue(otpService.validateOtp(key, otp));
+        assertNotNull(otpService.getResetToken(key));
+    }
+
+    @Test
     @DisplayName("clear - Xóa dữ liệu OTP và ResetToken")
     void clear_Success() {
         String key = "testuser";

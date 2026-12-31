@@ -11,7 +11,7 @@ export interface SellerOverviewData {
   totalCustomers: number;
   waitingCustomers: number;
   recentProperties: Property[];
-  recentCustomers: Pick<SellerCustomer, "customerId" | "customerUsername" | "customerFullname" |
+  recentCustomers: Pick<SellerCustomer, "customerId" | "customerUsername" | "customerFullname" | "customerAvatar" |
     "propertyId" | "propertyTitle" | "latestChannelName" | "status" | "lastActivityAt">[];
 }
 

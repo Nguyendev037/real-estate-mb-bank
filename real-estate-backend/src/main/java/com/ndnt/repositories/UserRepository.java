@@ -32,6 +32,12 @@ public interface UserRepository extends JpaRepository<UserEntity, Integer>, JpaS
 
     UserEntity findByUsername(String username);
 
+    /** Vai trò hiện tại của tài khoản đang hoạt động; rỗng nếu tài khoản bị khóa hoặc không còn. */
+    @Query("select r.code from UserEntity u join u.role r where u.username = :username and u.status = 1")
+    java.util.Optional<String> findActiveRole(@Param("username") String username);
+
+    long countByStatusAndRole_Code(Integer status, String roleCode);
+
     UserEntity findByPhone(String phone);
 
     UserEntity findByEmail(String email);

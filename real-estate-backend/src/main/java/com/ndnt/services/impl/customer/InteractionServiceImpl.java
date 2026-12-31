@@ -1,5 +1,6 @@
 package com.ndnt.services.impl.customer;
 
+import com.ndnt.model.enums.StatusProperty;
 import com.ndnt.converter.InteractionConverter;
 import com.ndnt.model.dto.InteractionDTO;
 import com.ndnt.model.dto.request.InteractionRequestDTO;
@@ -137,6 +138,63 @@ public class InteractionServiceImpl implements InteractionService {
         }
 
         this.interactionRepository.save(interactionEntity);
+    }
+
+    /** Người gửi luôn lấy từ phiên đăng nhập, không tin senderId do client gửi lên. */
+    @Override
+    public void createInteractionForUser(String username, InteractionDTO request) {
+        UserEntity current = username == null ? null : this.userRepository.findByUsernameAndStatus(username, 1);
+        if (current == null) throw PropertyProblem.forbidden();
+        if (request.getId() != null) updateOwnInteraction(current, request);
+        else sendInteraction(current, request);
+    }
+
+    /** Hai bên và tin đăng không đổi được. Người nhận chỉ đổi được trạng thái, lời nhắn thuộc về người gửi. */
+    private void updateOwnInteraction(UserEntity current, InteractionDTO request) {
+        requireOrdinaryInteraction(request.getId());
+        InteractionEntity existing = this.interactionRepository.findById(request.getId()).orElseThrow(PropertyProblem::missing);
+        boolean isSender = existing.getSender() != null && current.getId().equals(existing.getSender().getId());
+        boolean isReceiver = existing.getReceiver() != null && current.getId().equals(existing.getReceiver().getId());
+        if (!isSender && !isReceiver) throw PropertyProblem.forbidden();
+        if (isSender && request.getMessage() != null && !request.getMessage().isBlank()) existing.setMessage(request.getMessage());
+        if (request.getStatus() != null) existing.setStatus(request.getStatus());
+        this.interactionRepository.save(existing);
+    }
+
+    private boolean neverContacted(PropertyEntity property, UserEntity customer) {
+        return this.interactionRepository.findByProperty_IdAndSender_Id(property.getId(), customer.getId()).isEmpty();
+    }
+
+    private void sendInteraction(UserEntity current, InteractionDTO request) {
+        if (request.getPropertyId() == null) throw PropertyProblem.invalid("propertyId", "Thiếu mã bất động sản.");
+        PropertyEntity property = this.propertyRepository.findById(request.getPropertyId()).orElseThrow(PropertyProblem::missing);
+        UserEntity receiver = property.getUser();
+        if (current.getId().equals(receiver.getId())) {
+            // Chủ tin nhắn cho khách. App cũ có thể gửi đảo hai bên, nên lấy bên không phải là mình.
+            Integer partnerId = current.getId().equals(request.getReceiverId()) ? request.getSenderId() : request.getReceiverId();
+            if (partnerId == null) throw PropertyProblem.invalid("receiverId", "Không xác định được người nhận.");
+            receiver = this.userRepository.findById(partnerId)
+                    .orElseThrow(() -> PropertyProblem.invalid("receiverId", "Tài khoản người nhận không tồn tại."));
+            if (neverContacted(property, receiver)) throw PropertyProblem.forbidden();
+        } else if (!StatusProperty.PUBLISHED.getStatus().equals(property.getStatus()) && neverContacted(property, current)) {
+            throw PropertyProblem.forbidden();
+        }
+        if (!Integer.valueOf(1).equals(receiver.getStatus()) || receiver.getId().equals(current.getId()))
+            throw PropertyProblem.invalid("receiverId", "Tài khoản người nhận không hợp lệ.");
+
+        InteractionTypeEntity type = null;
+        if (request.getInteractionTypeCode() != null && !request.getInteractionTypeCode().isEmpty())
+            type = this.interactionTypeRepository.findFirstByCode(request.getInteractionTypeCode());
+        if (type == null) type = this.interactionTypeRepository.findById(request.getInteractionTypeId() == null ? 1 : request.getInteractionTypeId()).orElse(null);
+
+        InteractionEntity interaction = new InteractionEntity();
+        interaction.setProperty(property);
+        interaction.setSender(current);
+        interaction.setReceiver(receiver);
+        interaction.setInteractionType(type);
+        interaction.setMessage(request.getMessage() != null && !request.getMessage().isEmpty() ? request.getMessage() : type == null ? null : type.getName());
+        interaction.setStatus(1);
+        this.interactionRepository.save(interaction);
     }
 
     @Override

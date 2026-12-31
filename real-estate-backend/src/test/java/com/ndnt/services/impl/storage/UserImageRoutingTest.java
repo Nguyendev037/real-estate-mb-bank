@@ -26,7 +26,7 @@ class UserImageRoutingTest {
     @InjectMocks UserServiceImpl service;
 
     @Test void adminCreateAndEditUseSharedStorageAndPreserveAvatarWithoutFile() throws Exception {
-        var create = new UserAdminDTO(); create.setUsername("admin-created"); create.setFile(ImageProcessorTest.image());
+        var create = new UserAdminDTO(); create.setUsername("admin-created"); create.setPassword("Admin#123"); create.setFile(ImageProcessorTest.image());
         var fresh = new UserEntity(); when(converter.toUserEntity(create)).thenReturn(fresh);
         when(storage.uploadAvatar(create.getFile())).thenReturn("https://images.example.invalid/new.jpg");
         service.createOrUpdateUser(create);

@@ -1,3 +1,4 @@
+import type { AgentEvent, AssistantProposal, AssistantStep } from "../../services/api/chat/agentEvents";
 import type { ChatHistoryItem, ChatProperty } from "../../services/api/chat/chatApi";
 
 export interface AssistantMessage extends ChatHistoryItem {
@@ -7,6 +8,10 @@ export interface AssistantMessage extends ChatHistoryItem {
   /** Người dùng tự bấm dừng: giữ phần đã nhận, không coi là lỗi. */
   isStopped?: boolean;
   properties?: ChatProperty[];
+  /** Từng công cụ trợ lý đã dùng cho câu này, theo thứ tự chạy. */
+  steps?: AssistantStep[];
+  /** Việc đang chờ người dùng đồng ý. */
+  proposal?: AssistantProposal;
   /** Tin mà câu hỏi đang nói tới. */
   subject?: { id: number; title: string };
 }
@@ -34,6 +39,19 @@ export function saveMessages(messages: AssistantMessage[]) {
   } catch {
     // Trợ lý vẫn dùng được khi trình duyệt chặn lưu trữ.
   }
+}
+
+/** Bước nào báo kết quả thì cập nhật đúng bước đó, giữ nhãn lúc bắt đầu. */
+export function withEvent(message: AssistantMessage, event: AgentEvent): AssistantMessage {
+  if (event.type === "proposal") return { ...message, proposal: event.proposal };
+  const steps = message.steps || [];
+  const known = steps.find((step) => step.id === event.step.id);
+  return {
+    ...message,
+    steps: known
+      ? steps.map((step) => (step === known ? { ...step, ...event.step, label: event.step.label || step.label } : step))
+      : [...steps, event.step],
+  };
 }
 
 /** Máy chủ AI nhận ra tin qua cụm "Mã tin <số>". */

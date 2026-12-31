@@ -33,6 +33,11 @@ public interface PropertyRepository extends JpaRepository<PropertyEntity, Intege
 
     List<PropertyEntity> findByUser_Id(Integer userId);
 
+    @EntityGraph(attributePaths = {"ward", "ward.district"})
+    @Query("select p from PropertyEntity p where p.status = :status and p.type.id = :typeId and p.category.id = :categoryId and p.id <> :exceptId and p.price > 0 and p.area > 0")
+    List<PropertyEntity> findPricedPeers(@Param("status") String status, @Param("typeId") Integer typeId,
+                                         @Param("categoryId") Integer categoryId, @Param("exceptId") Integer exceptId);
+
     @Query("select p from PropertyEntity p where p.user.id = :userId order by coalesce(p.modifiedDate, p.createdDate) desc nulls last, p.id desc")
     List<PropertyEntity> findOwnedNewestFirst(@Param("userId") Integer userId);
 

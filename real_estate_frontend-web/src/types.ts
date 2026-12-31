@@ -4,6 +4,7 @@ export interface Property {
   userFullname?: string;
   userEmail?: string;
   userPhone?: string;
+  userAvatar?: string;
   typeId?: number;
   typeName?: string;
   categoryId?: number;

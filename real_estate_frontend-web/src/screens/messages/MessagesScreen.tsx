@@ -1,3 +1,4 @@
+import { Avatar } from "../../components/ui/Avatar";
 import { SkeletonRows } from "../../components/ui/Skeleton";
 import { State } from "../../components/ui/State";
 import { CircleAlert } from "lucide-react";
@@ -48,6 +49,7 @@ export function MessagesPage({ seller = false }: { seller?: boolean }) {
                     }
                     to={chatHref(seller, c.propertyId, c.partnerId)}
                   >
+                    <Avatar src={c.partnerAvatar} name={c.partnerFullname} />
                     <strong>
                       {c.partnerFullname}
                       {chat.unread(c) && <span className="conversation-unread">Chưa đọc</span>}

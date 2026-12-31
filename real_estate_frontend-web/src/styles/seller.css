@@ -41,6 +41,7 @@
   align-items: center;
 }
 .seller-row :is(img, .image-missing) { position: relative; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--r-md); }
+.seller-row-side strong { color: var(--c-brand-ink); font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
 .seller-row-side { display: grid; justify-items: start; gap: var(--sp-2); }
 .seller-row-actions { justify-content: flex-start; }
 .seller-row-actions .icon-button, .seller-row .seller-row-reason { color: var(--c-danger); }
@@ -59,3 +60,4 @@
   .seller-row-actions > .icon-button:only-child { margin-left: calc(var(--sp-3) * -1); }
   .seller-metrics { grid-template-columns: repeat(2, 1fr); }
 }
+.overview-customers article > div { flex: 1; min-width: 12rem; }

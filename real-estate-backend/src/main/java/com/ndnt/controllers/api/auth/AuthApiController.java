@@ -1,5 +1,6 @@
 package com.ndnt.controllers.api.auth;
 
+import java.util.Map;
 import com.ndnt.controlleradvices.exceptions.ApiValidationException;
 import com.ndnt.controlleradvices.exceptions.AuthApiException;
 import com.ndnt.model.dto.UserDTO;
@@ -51,6 +52,14 @@ public class AuthApiController {
     public ResponseEntity<?> registerUser(@Valid @RequestBody UserInfoDTO infoDTO, BindingResult bindingResult) {
         ApiValidationException.checkFieldMap(bindingResult);
 
+        infoDTO.setId(null);
+        infoDTO.setRoleId(null);
+        infoDTO.setRoleName(null);
+        infoDTO.setRoleCode(null);
+        infoDTO.setStatus(1);
+        infoDTO.setAvatar(null);
+        requireOwnUsername(infoDTO);
+
         try {
             this.userService.createOrUpdateUser(infoDTO);
             ResponseDTO responseDTO = new ResponseDTO();
@@ -62,6 +71,16 @@ public class AuthApiController {
             ResponseDTO errorDto = new ResponseDTO();
             errorDto.setMessage(e.getMessage());
             throw AuthApiException.payload(HttpStatus.INTERNAL_SERVER_ERROR, errorDto, e.getMessage());
+        }
+    }
+
+    /** Đăng nhập và quên mật khẩu nhận cả tên, email, số điện thoại, nên tên không được trùng dạng email hay số của người khác. */
+    private static void requireOwnUsername(UserInfoDTO account) {
+        String username = account.getUsername().trim();
+        boolean looksLikeContact = username.contains("@") || username.matches("0\\d{9}");
+        if (looksLikeContact && !username.equalsIgnoreCase(account.getEmail()) && !username.equals(account.getPhone())) {
+            throw AuthApiException.payload(HttpStatus.BAD_REQUEST,
+                    Map.of("username", "Tên đăng nhập dạng email hoặc số điện thoại phải là của chính bạn!"), "INVALID_USERNAME");
         }
     }
 }

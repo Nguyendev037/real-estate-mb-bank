@@ -41,7 +41,7 @@ export function ForgotPasswordPage() {
           )}
           {state.step === "verify" && (
             <p>
-              Mã gồm 6 chữ số đã được gửi đến <strong>{state.maskedEmail}</strong>. Kiểm tra cả thư mục thư rác nếu chưa
+              Nếu tài khoản tồn tại, mã gồm 6 chữ số đã được gửi đến email đăng ký. Kiểm tra cả thư mục thư rác nếu chưa
               thấy email.
             </p>
           )}

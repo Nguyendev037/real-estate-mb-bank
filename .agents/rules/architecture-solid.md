@@ -5,7 +5,7 @@ description: "Định hướng kiến trúc SOLID và cấu trúc thư mục m�
 
 # Định hướng Kiến trúc SOLID & Cấu trúc Thư mục Mở rộng
 
-Áp dụng khi thiết kế module mới, tách God-class hoặc thực hiện refactor kiến trúc theo lộ trình tại [SOLID_ARCHITECTURE_REDESIGN.md](../../docs/researchs/SOLID_ARCHITECTURE_REDESIGN.md).
+Áp dụng khi thiết kế module mới, tách God-class hoặc thực hiện refactor kiến trúc.
 
 ## 1. Nguyên tắc chung toàn Monorepo (`Strangler Fig`)
 - Chuyển đổi cuốn chiếu từng luồng nghiệp vụ, giữ tương thích API hiện hành và luôn kiểm chứng `build`/`lint` sau mỗi chặng; không đập đi viết lại đồng loạt.

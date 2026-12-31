@@ -1,3 +1,6 @@
+import { AGENT_EVENTS, readAgentEvent } from "./agentEvents";
+import type { AgentEvent } from "./agentEvents";
+
 const AI_API_BASE = (
   import.meta.env.VITE_AI_BASE_URL || "http://localhost:8000/api"
 ).replace(/\/+$/, "");
@@ -33,6 +36,7 @@ export const chatApi = {
     history: ChatHistoryItem[],
     onChunk: (chunk: string) => void,
     signal: AbortSignal,
+    onEvent: (event: AgentEvent) => void = () => {},
   ): Promise<ChatProperty[]> {
     const timeout = AbortSignal.timeout(150_000);
     const requestSignal = AbortSignal.any([signal, timeout]);
@@ -51,6 +55,7 @@ export const chatApi = {
             content: content.slice(0, 12000),
             property_ids: property_ids?.slice(0, 20),
           })),
+          client_capabilities: ["tool_events_v1", "hitl_confirm_v1"],
         }),
         signal: requestSignal,
       });
@@ -89,6 +94,11 @@ export const chatApi = {
               if (event === "properties" && Array.isArray(data.items)) {
                 properties = data.items.filter(isChatProperty);
               }
+            }
+            if (event && AGENT_EVENTS.includes(event)) {
+              const data: unknown = JSON.parse(lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trimStart()).join("\n"));
+              const parsed = data && typeof data === "object" ? readAgentEvent(event, data as Record<string, unknown>) : undefined;
+              if (parsed) onEvent(parsed);
             }
             separator = /\r?\n\r?\n/.exec(buffer);
           }

@@ -5,6 +5,7 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import { State } from "../../components/ui/State";
 import { ListingChecklist } from "../../features/seller-tools/ListingChecklist";
 import { ComparableListings } from "../../features/seller-tools/ComparableListings";
+import { clearListingDraft, DRAFT_READY, draftChoices, draftText, readListingDraft } from "../../features/assistant/listingDraft";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useBlocker, useParams } from "react-router-dom";
 import {
@@ -144,7 +145,9 @@ export function PostProperty({ revision }: { revision?: Property } = {}) {
   }, []);
   const [step, setStep] = useState(0);
   const [initial] = useState(() => initialFields(revision));
-  const [values, setValues] = useState(initial);
+  // Bản nháp trợ lý AI soạn chỉ điền vào tin mới, không đè tin đang sửa.
+  const [draft, setDraft] = useState(() => (revision ? {} : readListingDraft()));
+  const [values, setValues] = useState(() => ({ ...initial, ...draftText(draft) }));
   const [existingImages, setExistingImages] = useState(() => revision?.images ?? []);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [photos, setPhotos] = useState<File[]>([]);
@@ -197,6 +200,18 @@ export function PostProperty({ revision }: { revision?: Property } = {}) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<Property>();
   const [catalogs, setOptions] = useState<PropertyOptions>();
+  const [draftApplied, setDraftApplied] = useState<Record<string, string>>();
+  if (catalogs && draftApplied !== draft) {
+    setDraftApplied(draft);
+    setValues((current) => ({ ...current, ...draftText(draft), ...draftChoices(draft, catalogs) }));
+  }
+  useEffect(() => {
+    if (revision) return;
+    const receive = () => setDraft(readListingDraft());
+    clearListingDraft();
+    window.addEventListener(DRAFT_READY, receive);
+    return () => window.removeEventListener(DRAFT_READY, receive);
+  }, [revision]);
   const locations = useLocationOptions(values.districtId || "");
   const options = catalogs
     ? { ...catalogs, districts: locations.districts.items, wards: locations.wards.items }
@@ -657,7 +672,9 @@ export function PostProperty({ revision }: { revision?: Property } = {}) {
                   </div>
                   {field("title", "Tiêu đề", "text", true, "Ví dụ: Căn hộ 2 phòng ngủ, ban công thoáng tại Quận 7")}
                   <div className="post-grid">
-                    {field("price", "Giá (VNĐ)", "number", true, "Ví dụ: 3500000000")}
+                    {values.typeId === "2"
+                      ? field("price", "Giá thuê mỗi tháng (VNĐ)", "number", true, "Ví dụ: 12000000")
+                      : field("price", "Giá bán (VNĐ)", "number", true, "Ví dụ: 3500000000")}
                     {field("area", "Diện tích (m²)", "number", true, "Ví dụ: 75")}
                   </div>
                 </section>

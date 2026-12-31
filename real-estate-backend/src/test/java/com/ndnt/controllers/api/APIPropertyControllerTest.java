@@ -100,6 +100,52 @@ public class APIPropertyControllerTest {
     }
 
     @Test
+    @DisplayName("GET /api/properties - Không trả PII và trường nội bộ cho khách công khai")
+    void getProperties_HidesPrivateFields() throws Exception {
+        PropertyDTO property = new PropertyDTO();
+        property.setId(1);
+        property.setTitle("Nhà đẹp");
+        property.setUserFullname("Người đăng");
+        property.setUserEmail("owner@example.com");
+        property.setUserPhone("0912345678");
+        property.setCreatedBy("owner");
+        property.setModifiedBy("admin");
+        property.setAssignmentIds(List.of(1, 2));
+        Page<PropertyDTO> page = new PageImpl<>(List.of(property));
+
+        when(propertyService.getProperties(any(PropertyRequestDTO.class), any(Pageable.class))).thenReturn(page);
+
+        mockMvc.perform(get("/api/properties").param("page", "1").param("limit", "6"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].userFullname").value("Người đăng"))
+                .andExpect(jsonPath("$.data.content[0].userEmail").doesNotExist())
+                .andExpect(jsonPath("$.data.content[0].userPhone").doesNotExist())
+                .andExpect(jsonPath("$.data.content[0].createdBy").doesNotExist())
+                .andExpect(jsonPath("$.data.content[0].modifiedBy").doesNotExist())
+                .andExpect(jsonPath("$.data.content[0].assignmentIds").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("GET /api/properties - Chặn page/limit nhỏ hơn 1 và limit tối đa 200")
+    void getProperties_ClampsPaginationBounds() throws Exception {
+        when(propertyService.getProperties(any(PropertyRequestDTO.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<PropertyDTO>(List.of()));
+        org.mockito.ArgumentCaptor<Pageable> captor = org.mockito.ArgumentCaptor.forClass(Pageable.class);
+
+        mockMvc.perform(get("/api/properties").param("page", "0").param("limit", "1000000"))
+                .andExpect(status().isOk());
+        verify(propertyService, times(1)).getProperties(any(PropertyRequestDTO.class), captor.capture());
+        org.junit.jupiter.api.Assertions.assertEquals(0, captor.getValue().getPageNumber());
+        org.junit.jupiter.api.Assertions.assertEquals(200, captor.getValue().getPageSize());
+
+        mockMvc.perform(get("/api/properties").param("page", "-5").param("limit", "0"))
+                .andExpect(status().isOk());
+        verify(propertyService, times(2)).getProperties(any(PropertyRequestDTO.class), captor.capture());
+        org.junit.jupiter.api.Assertions.assertEquals(0, captor.getValue().getPageNumber());
+        org.junit.jupiter.api.Assertions.assertEquals(1, captor.getValue().getPageSize());
+    }
+
+    @Test
     @DisplayName("GET /api/secure/properties - Lấy danh sách tin của người dùng đăng nhập")
     void getPropertyOfUser_Success() throws Exception {
         Principal principal = () -> "testuser";
@@ -183,13 +229,18 @@ public class APIPropertyControllerTest {
         PropertyDTO property = new PropertyDTO();
         property.setId(5);
         property.setTitle("Biệt thự sân vườn");
+        property.setUserFullname("Người đăng");
+        property.setUserPhone("0912345678");
+        property.setUserEmail("owner@example.com");
 
         when(propertyService.findById(5)).thenReturn(property);
 
         mockMvc.perform(get("/api/secure/properties/{id}", 5))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Success"))
-                .andExpect(jsonPath("$.data.title").value("Biệt thự sân vườn"));
+                .andExpect(jsonPath("$.data.title").value("Biệt thự sân vườn"))
+                .andExpect(jsonPath("$.data.userFullname").value("Người đăng"))
+                .andExpect(jsonPath("$.data.userPhone").value("0912345678"));
 
         verify(propertyService, times(1)).findById(5);
     }

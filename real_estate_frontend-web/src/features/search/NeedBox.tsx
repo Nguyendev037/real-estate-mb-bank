@@ -29,7 +29,7 @@ function marked(text: string, marks: ParsedNeed["marks"]) {
 }
 
 /** Ô nói nhu cầu. Phần hệ thống hiểu được gạch chân, chạy ngay trên máy người dùng. */
-export function NeedBox({ text, onText, catalog, onSearch, onAsk, size, submitted }: {
+export function NeedBox({ text, onText, catalog, onSearch, onAsk, size, submitted, ghost = "" }: {
   text: string;
   onText: (text: string) => void;
   catalog: Catalog;
@@ -38,10 +38,13 @@ export function NeedBox({ text, onText, catalog, onSearch, onAsk, size, submitte
   size: "hero" | "bar";
   /** Câu của kết quả đang hiện: tiêu chí đã nằm ở hàng chip nên không nhắc lại. */
   submitted?: string;
+  /** Câu mẫu tự chạy khi ô còn trống. Chỉ để nhìn, không phải nội dung người dùng gõ. */
+  ghost?: string;
 }) {
   const id = useId();
   const input = useRef<HTMLTextAreaElement>(null);
   const parsed = useMemo(() => parseNeed(text, catalog), [text, catalog]);
+  const sample = useMemo(() => (text ? undefined : parseNeed(ghost, catalog)), [text, ghost, catalog]);
   const summary = understood(parsed, catalog);
   const status = [
     summary && text !== submitted && `Đã hiểu: ${summary}.`,
@@ -57,11 +60,17 @@ export function NeedBox({ text, onText, catalog, onSearch, onAsk, size, submitte
   }, [status]);
 
   const search = () => onSearch(parsed, text);
+  const searchButton = <button key="search" type="submit" className="button button-primary"><Search aria-hidden="true" /> Tìm nhà</button>;
+  const askButton = (
+    <button key="ask" type="button" className="button button-secondary" onClick={() => onAsk(text.trim())}>
+      <MessageCircleQuestion aria-hidden="true" /> Hỏi trợ lý AI
+    </button>
+  );
   return (
-    <form className={`need-box is-${size}`} role="search" onSubmit={(event) => { event.preventDefault(); search(); }}>
-      <label className={size === "hero" ? "need-label" : "sr-only"} htmlFor={id}>Mô tả nhà bạn cần</label>
+    <form className={`need-box is-${size}${ghost && !text ? " is-ghost" : ""}`} role="search" onSubmit={(event) => { event.preventDefault(); search(); }}>
+      <label className="sr-only" htmlFor={id}>Mô tả nhà bạn cần</label>
       <div className="need-field">
-        <div className="need-marks" aria-hidden="true">{marked(text, parsed.marks)}{"\u200b"}</div>
+        <div className="need-marks" aria-hidden="true">{sample ? marked(ghost, sample.marks) : marked(text, parsed.marks)}{"\u200b"}</div>
         <textarea id={id} ref={input} rows={1} value={text} maxLength={1000} enterKeyHint="search"
           placeholder={PLACEHOLDER} aria-describedby={`${id}-status`} spellCheck={false}
           onChange={(event) => onText(event.target.value.normalize("NFC"))}
@@ -72,13 +81,8 @@ export function NeedBox({ text, onText, catalog, onSearch, onAsk, size, submitte
             }
           }} />
       </div>
-      <div className="need-actions">
-        <button type="submit" className="button button-primary"><Search aria-hidden="true" /> Tìm nhà</button>
-        <button type="button" className="button button-secondary" onClick={() => onAsk(text.trim())}>
-          <MessageCircleQuestion aria-hidden="true" /> Hỏi trợ lý AI
-        </button>
-      </div>
-      <p className="need-status">{status || (size === "hero" && "Nói càng rõ khu vực, giá, số phòng, diện tích thì kết quả càng sát.")}</p>
+      <div className="need-actions">{size === "hero" ? [askButton, searchButton] : [searchButton, askButton]}</div>
+      <p className="need-status">{status || (size === "hero" && "Nói rõ khu vực, giá, số phòng thì kết quả càng sát.")}</p>
       <p className="sr-only" id={`${id}-status`} aria-live="polite">{announced}</p>
     </form>
   );

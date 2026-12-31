@@ -3,9 +3,11 @@ import { propertyApi } from "../../services/api/property/propertyApi";
 import type { Property } from "../../types";
 import type { Catalog, CatalogItem } from "./parseNeed";
 
+const NONE: Property[] = [];
 const EMPTY: Catalog = { districts: [], categories: [] };
-let cached: Catalog | undefined;
-let pending: Promise<Catalog> | undefined;
+interface Snapshot { catalog: Catalog; properties: Property[] }
+let cached: Snapshot | undefined;
+let pending: Promise<Snapshot> | undefined;
 
 /** Địa chỉ API trả về kết thúc bằng "…, phường, quận, thành phố". */
 export const districtName = (property: Property) =>
@@ -32,19 +34,19 @@ function build(properties: Property[]): Catalog {
 
 function load() {
   pending ??= propertyApi.list(new URLSearchParams({ page: "1", limit: "200" }))
-    .then((page) => (cached = build(page.content)))
+    .then((page) => (cached = { catalog: build(page.content), properties: page.content }))
     .finally(() => { pending = undefined; });
   return pending;
 }
 
-/** Quận và phân khúc đang có tin, dùng chung cho cả phiên. */
+/** Tin đang hiển thị, cùng quận và phân khúc của chúng. Tải một lần cho cả phiên. */
 export function useCatalog() {
-  const [catalog, setCatalog] = useState(cached);
+  const [snapshot, setSnapshot] = useState(cached);
   useEffect(() => {
     if (cached) return;
     let active = true;
-    load().then((next) => { if (active) setCatalog(next); }).catch(() => { if (active) setCatalog(EMPTY); });
+    load().then((next) => { if (active) setSnapshot(next); }).catch(() => { if (active) setSnapshot({ catalog: EMPTY, properties: [] }); });
     return () => { active = false; };
   }, []);
-  return { catalog: catalog || EMPTY, ready: Boolean(catalog) };
+  return { catalog: snapshot?.catalog || EMPTY, properties: snapshot?.properties || NONE, ready: Boolean(snapshot) };
 }

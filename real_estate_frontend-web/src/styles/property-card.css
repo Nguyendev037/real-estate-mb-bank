@@ -64,20 +64,24 @@
 .property-price {
   margin: 0;
   color: var(--c-brand-ink);
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-heading);
   font-variant-numeric: tabular-nums;
   line-height: var(--lh-heading);
 }
 .property-price small {
+  color: var(--c-ink-2);
   font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
+  letter-spacing: 0;
 }
 .property-body h3 {
   display: -webkit-box;
-  margin: var(--sp-1) 0 0;
+  margin: 2px 0 0;
   overflow: hidden;
   font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
   line-height: var(--lh-snug);
   letter-spacing: 0;
   text-wrap: wrap;
@@ -173,9 +177,6 @@
 }
 .property-row .property-image {
   border-radius: var(--r-sm);
-}
-.property-row .property-price {
-  font-size: var(--fs-lg);
 }
 /* Phần tử phụ trong thẻ phải bấm được phía trên liên kết phủ. */
 .property-body :is(button, label) {

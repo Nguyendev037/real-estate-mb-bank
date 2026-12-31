@@ -1,37 +1,388 @@
-.search-page.page-shell {
+/* Đầu trang tìm kiếm: tên trang, ô nói nhu cầu, chọn loại nhà. */
+.search-page {
+  min-height: 70vh;
+  padding-bottom: var(--section-y);
+}
+.search-top {
+  padding-block: var(--sp-8) 0;
+  border-bottom: 1px solid var(--c-line);
+}
+/* Hàng loại nhà nằm ngay trên đường kẻ; không có hàng đó thì chữ cần khoảng thở. */
+.search-top:not(:has(.kind-tabs)) {
+  padding-bottom: var(--sp-4);
+}
+.is-rent .search-top {
+  border-bottom-color: var(--c-brand-line);
+  background: var(--c-brand-soft);
+}
+.search-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-5);
+  margin-bottom: var(--sp-5);
+}
+.search-heading h1 {
+  margin: 0;
+}
+.search-heading h1::first-letter {
+  text-transform: uppercase;
+}
+.search-heading p {
+  margin: 0;
+  color: var(--c-ink-2);
+}
+.kind-tabs {
+  display: flex;
+  gap: var(--sp-2);
+  margin: var(--sp-5) calc(var(--sp-4) * -1) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.kind-tabs a {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-rows: 4.5rem auto auto;
+  align-items: end;
+  justify-items: center;
+  min-width: 7.5rem;
+  padding: var(--sp-1) var(--sp-4) var(--sp-3);
+  text-align: center;
+}
+.kind-tabs .house-art {
+  width: auto;
+  height: 4.25rem;
+  opacity: 0.72;
+  transition: opacity var(--motion-state) ease;
+}
+.kind-all {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+.kind-all .house-art:first-child {
+  height: 3rem;
+}
+.kind-tabs strong {
+  margin-top: var(--sp-2);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+}
+.kind-tabs small {
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+}
+.kind-tabs a::after {
+  position: absolute;
+  inset: auto var(--sp-4) 0;
+  height: var(--mark-w);
+  background: var(--c-brand);
+  content: "";
+  transform: scaleX(0);
+  transition: transform var(--motion-state) var(--ease-arrive);
+}
+.kind-tabs a[aria-current]::after {
+  transform: none;
+}
+.kind-tabs a[aria-current] strong {
+  color: var(--c-brand-ink);
+  font-weight: var(--fw-semibold);
+}
+.kind-tabs a[aria-current] .house-art {
+  --win: #ffc94f;
+  --win-b: #ffe2a0;
+  opacity: 1;
+}
+.kind-tabs a:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Cột lọc bên trái và kết quả bên phải. */
+.search-body {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 3vw, 3rem);
   padding-top: var(--sp-6);
+}
+.search-body:not(:has(.filter-rail)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.filter-rail {
+  position: sticky;
+  top: calc(var(--header-h) + var(--sp-5));
+  display: grid;
+  gap: var(--sp-6);
+  max-height: calc(100dvh - var(--header-h) - 2 * var(--sp-5));
+  /* Chừa chỗ cho núm kéo và vòng focus sát mép. */
+  margin-inline: calc(var(--sp-2) * -1);
+  padding: 2px var(--sp-2) var(--sp-4);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.filter-rail h2 {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-md);
+  letter-spacing: 0;
+}
+.filter-rail .price-bars {
+  height: 3.5rem;
+}
+.filter-rail .is-in {
+  background: var(--c-brand);
+}
+.rail-price {
+  margin: var(--sp-1) 0 0;
+  color: var(--c-ink-2);
+}
+.rail-price strong {
+  color: var(--c-brand-ink);
+  font-weight: var(--fw-semibold);
+}
+.room-picks {
+  display: grid;
+  grid-template-columns: 1.7fr repeat(5, 1fr);
+  gap: var(--sp-1);
+}
+.room-picks > * {
+  display: grid;
+  place-items: center;
+  min-height: var(--control-h-sm);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+.room-picks > a[aria-current] {
+  border-color: var(--c-brand);
+  background: var(--c-brand-soft);
+  color: var(--c-brand-ink);
+  font-weight: var(--fw-semibold);
+}
+.room-picks > span {
+  border-color: transparent;
+  background: var(--c-bg-subtle);
+  color: var(--c-ink-3);
+}
+.filter-rail ul {
+  margin: 0 0 var(--sp-1);
+  padding: 0;
+  list-style: none;
+}
+.filter-rail li a {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 2.25rem;
+}
+.filter-rail li small {
+  margin-left: auto;
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rail-box {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--c-line-strong);
+  border-radius: var(--r-xs);
+}
+.rail-box svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+a[aria-current] > .rail-box {
+  border-color: var(--c-brand);
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+}
+.filter-rail li a[aria-current] {
+  font-weight: var(--fw-semibold);
 }
 .search-chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
-  margin-top: var(--sp-3);
+  min-height: var(--control-h-sm);
+  margin-bottom: var(--sp-5);
 }
-.search-chips .chip svg {
-  width: 16px;
-  height: 16px;
+.search-chips > p {
+  margin: 0 var(--sp-2) 0 0;
+  font-weight: var(--fw-medium);
 }
-.search-heading {
+.search-chips > .button:last-child:not(.filter-button) {
+  margin-left: auto;
+}
+
+/* Thẻ ngang của tin thuê */
+.rent-list {
+  display: grid;
+}
+.rent-card {
+  display: grid;
+  grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+  gap: var(--sp-6);
+  padding-block: var(--sp-6);
+  border-top: 1px solid var(--c-line);
+}
+.rent-card:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.rent-photos {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-1);
+  height: 14.5rem;
+  overflow: hidden;
+  border-radius: var(--r-md);
+}
+.rent-photos .property-image {
+  grid-row: 1 / -1;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.rent-photos > img,
+.rent-photos > .image-missing {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rent-photos > .property-image:only-child {
+  grid-column: 1 / -1;
+}
+.rent-photos > .image-missing span {
+  font-size: var(--fs-xs);
+}
+.property-card.rent-card .property-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+}
+.rent-card .property-price {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-3) var(--sp-6);
-  margin: var(--sp-6) 0 var(--sp-5);
+  align-items: baseline;
+  gap: 0 var(--sp-3);
+  /* Chừa chỗ cho nút lưu ở góc. */
+  padding-right: var(--sp-12);
+  font-size: var(--fs-2xl);
 }
-.search-heading h1 {
-  margin: 0;
-  font-size: clamp(var(--fs-2xl), 1.2rem + 1.2vw, var(--fs-3xl));
+.rent-card .property-price small {
+  margin-left: calc(var(--sp-3) * -1 + 1px);
+  font-size: var(--fs-md);
 }
-.search-heading h1::first-letter {
-  text-transform: uppercase;
-}
-.search-heading p {
-  min-height: 1.6em;
-  margin: var(--sp-1) 0 0;
+.rent-card .property-price > span {
   color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  letter-spacing: 0;
 }
+.rent-card h3 {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+.rent-card .property-facts {
+  gap: var(--sp-1) var(--sp-5);
+  margin-top: var(--sp-3);
+  color: var(--c-ink);
+}
+.rent-excerpt {
+  display: -webkit-box;
+  max-width: 60ch;
+  margin: var(--sp-3) 0 0;
+  overflow: hidden;
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.rent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-5);
+  margin-top: auto;
+  padding-top: var(--sp-3);
+}
+.rent-actions .card-matches {
+  flex-basis: 100%;
+  margin: 0 0 var(--sp-1);
+}
+.rent-actions .text-link {
+  font-size: var(--fs-sm);
+}
+.rent-card .save-property {
+  top: var(--sp-6);
+  right: 0;
+  border: 1px solid var(--c-line);
+  box-shadow: none;
+}
+.rent-card:first-child .save-property {
+  top: 0;
+}
+@media (hover: hover) {
+  .kind-tabs a:hover .house-art {
+    opacity: 1;
+  }
+  .room-picks > a:hover,
+  .filter-rail li a:hover .rail-box {
+    border-color: var(--c-ink);
+  }
+}
+@media (min-width: 1100px) {
+  .filter-button {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .search-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filter-rail {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .search-top {
+    padding-top: var(--sp-5);
+  }
+  .kind-tabs {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: calc(var(--gutter) - var(--sp-3));
+  }
+  .kind-tabs a {
+    min-width: 6.25rem;
+    padding-inline: var(--sp-3);
+  }
+  .rent-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+  .rent-card .save-property,
+  .rent-card:first-child .save-property {
+    top: calc(var(--sp-6) + var(--sp-2));
+    right: var(--sp-2);
+    border: 0;
+    box-shadow: var(--sh-1);
+  }
+  .rent-card:first-child .save-property {
+    top: var(--sp-2);
+  }
+  .rent-card .property-price {
+    padding-right: 0;
+  }
+}
+
 .search-results {
   transition: opacity var(--motion-state) ease;
 }

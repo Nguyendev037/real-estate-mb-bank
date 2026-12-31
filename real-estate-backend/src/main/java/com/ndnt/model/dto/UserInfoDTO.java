@@ -1,5 +1,6 @@
 package com.ndnt.model.dto;
 
+import com.ndnt.model.dto.validation.PasswordLength;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -15,7 +16,9 @@ public class UserInfoDTO extends BaseDTO {
     @NotBlank(message = "Tên đăng nhập không được để trống!")
     @Size(min = 3, max = 50, message = "Tên đăng nhập phải từ 3 đến 50 ký tự!")
     private String username;
+    @NotBlank(message = "Mật khẩu không được để trống!")
     @Size(min = 6, message = "Mật khẩu phải từ 6 ký tự trở lên!")
+    @PasswordLength
     private String password;
     @Email(message = "Email không đúng định dạng (Ví dụ chuẩn: nguyenvan_a@gmail.com)!")
     private String email;

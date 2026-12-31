@@ -34,5 +34,7 @@ public interface UserService extends UserDetailsService {
 
     UserEntity findEntityByIdentifier(String identifier);
 
+    UserEntity findEntityByEmail(String email);
+
     void resetPassword(String identifier, String newPassword, String newEmail);
 }

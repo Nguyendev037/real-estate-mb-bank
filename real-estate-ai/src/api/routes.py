@@ -13,6 +13,7 @@ from fastapi.responses import StreamingResponse
 
 from src.api.schemas import ChatRequest, ChatResponse
 from src.config import positive
+from src.harness.service import harness_service
 from src.pipeline import rag_service
 
 log = logging.getLogger(__name__)
@@ -90,11 +91,14 @@ def sse(event, data):
 @router.post("/chat-rag/v2/stream", dependencies=[Depends(admit_chat)])
 async def chat_v2_stream_endpoint(request: ChatRequest):
     validate_question(request)
+    # Client cũ không biết sự kiện công cụ thì vẫn đi luồng RAG như trước.
+    assistant = harness_service.assistant if "tool_events_v1" in request.client_capabilities else None
 
     async def events():
         has_text = False
+        source = assistant.stream(request.question, request.history) if assistant else rag_service.stream_events(request.question, history=request.history)
         try:
-            async with aclosing(rag_service.stream_events(request.question, history=request.history)) as stream:
+            async with aclosing(source) as stream:
                 deadline = time.monotonic() + 140
                 while True:
                     try:
@@ -102,12 +106,17 @@ async def chat_v2_stream_endpoint(request: ChatRequest):
                     except StopAsyncIteration:
                         break
                     if kind == "delta" and value:
-                        has_text = has_text or bool(value.strip())
-                        yield sse("delta", {"text": value})
+                        text = value["text"] if isinstance(value, dict) else value
+                        has_text = has_text or bool(text.strip())
+                        yield sse("delta", {"text": text})
                     elif kind == "properties":
                         if not has_text:
                             raise ValueError("Empty answer")
-                        yield sse("properties", {"items": value})
+                        yield sse("properties", value if isinstance(value, dict) else {"items": value})
+                    elif kind in ("tool_start", "tool_result"):
+                        yield sse(kind, value)
+                    elif kind == "confirmation_required" and "hitl_confirm_v1" in request.client_capabilities:
+                        yield sse(kind, value)
             if not has_text:
                 raise ValueError("Empty answer")
             yield sse("done", {})

@@ -1,3 +1,4 @@
+import { Avatar } from "../../components/ui/Avatar";
 import { Users } from "lucide-react";
 import { useChat } from "../../features/live-chat/context";
 import { useSellerOverview } from "../../hooks/useSellerOverview";
@@ -92,6 +93,7 @@ export function SellerOverview() {
             <div className="overview-customers">
               {data.recentCustomers.map((customer) => (
                 <article key={`${customer.customerId}:${customer.propertyId}`}>
+                  <Avatar src={customer.customerAvatar} name={customer.customerFullname || customer.customerUsername} />
                   <div>
                     <h3>
                       <Link

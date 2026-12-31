@@ -35,7 +35,7 @@ export async function request<T>(
       0,
       path.startsWith("/auth/")
         ? "Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối và thử lại."
-        : init.method === "POST"
+        : init.method === "POST" && !path.startsWith("/secure/admin/")
         ? "Lỗi kết nối. Hãy kiểm tra Tin đăng trước khi thử lại để tránh tạo trùng."
         : "Không thể kết nối máy chủ. Vui lòng thử tải lại.",
     );
@@ -55,12 +55,14 @@ export async function request<T>(
     if (response.status === 401 && token && session.token === token && session.generation === generation) {
       session.clear();
     }
-    let message = "Không thể hoàn tất yêu cầu.";
+    let message = "";
     if (typeof body === "string") {
       message = body;
     } else if (body && typeof body === "object") {
       const errorBody = body as Record<string, unknown>;
-      if (typeof errorBody.message === "string") {
+      if ("timestamp" in errorBody && "path" in errorBody) {
+        // Khung lỗi mặc định của Spring, không có lời nào dành cho người dùng.
+      } else if (typeof errorBody.message === "string") {
         message = errorBody.message;
       } else {
         const validationErrors = Object.values(errorBody).filter(
@@ -86,6 +88,8 @@ export async function request<T>(
       404: "Không tìm thấy tin đăng.",
       409: "Tin đã thay đổi. Vui lòng tải lại trước khi thao tác.",
     };
+    // Trang quản trị thao tác nhiều loại dữ liệu, nên ưu tiên lời giải thích của máy chủ.
+    const admin = path.startsWith("/secure/admin/");
     const authHints: Record<number, string> = path === "/auth/login" ? {
       401: "Tên đăng nhập hoặc mật khẩu không chính xác.",
       404: "Tài khoản không tồn tại. Vui lòng kiểm tra tên đăng nhập hoặc đăng ký tài khoản.",
@@ -93,8 +97,8 @@ export async function request<T>(
     throw new ApiError(
       response.status,
       path.startsWith("/auth/")
-        ? authHints[response.status] || message
-        : hints[response.status] || message,
+        ? authHints[response.status] || message || "Không thể hoàn tất yêu cầu."
+        : (admin && message) || hints[response.status] || message || "Không thể hoàn tất yêu cầu.",
       fields,
     );
   }

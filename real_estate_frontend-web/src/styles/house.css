@@ -1,0 +1,69 @@
+/* Nhà vẽ: màu lấy từ biến nên một hình dùng được trên phố, trong thẻ thiếu ảnh và trong bộ chọn loại nhà. */
+.house-art {
+  --wall: #fff;
+  --shade: #f8d5c8;
+  --roof: #9c270a;
+  --door: #7a3a28;
+  --line: rgb(90 25 8 / 0.5);
+  --win: #8d93a6;
+  --win-b: #a9aebd;
+  --leaf: #17796a;
+  --tank: #cfd3dc;
+  overflow: visible;
+}
+.house-art.tone-1 { --wall: #ffe9e1; --shade: #f5c4b2; --roof: #b2320f; }
+.house-art.tone-2 { --wall: #fff6f2; --shade: #f3cdbf; --roof: #6f1c07; }
+.house-art.tone-3 { --wall: #ffd9cb; --shade: #f0b29c; --roof: #861f06; }
+.house-art :is(.ha-wall, .ha-shade, .ha-roof, .ha-door, .ha-win, .ha-leaf, .ha-tank, .ha-board) {
+  transition: fill 420ms ease;
+}
+.ha-wall { fill: var(--wall); }
+.ha-shade { fill: var(--shade); }
+.ha-roof { fill: var(--roof); }
+.ha-door { fill: var(--door); }
+.ha-win { fill: var(--win); }
+.ha-win.is-b { fill: var(--win-b); }
+.ha-leaf { fill: var(--leaf); }
+.ha-tank { fill: var(--tank); }
+.ha-board { fill: var(--wall); stroke: var(--roof); stroke-width: 2; }
+.ha-text { fill: var(--roof); font: 650 11px/1 var(--font-sans); }
+.ha-stroke { fill: none; stroke: var(--line); stroke-width: 1; }
+.ha-stroke.is-soft { opacity: 0.5; }
+.ha-stroke.is-trunk { stroke: var(--door); stroke-width: 3; }
+.ha-stroke.is-post { stroke: var(--roof); stroke-width: 3; }
+.ha-stroke.is-fence { stroke: var(--wall); stroke-width: 2; }
+
+/* Thẻ thiếu ảnh: hình vẽ kèm nhãn nói rõ là chưa có ảnh. */
+.image-missing.has-art {
+  position: relative;
+  place-content: end center;
+  background: var(--c-brand-soft);
+}
+.image-missing.has-art::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 14%;
+  background: var(--c-bg);
+  content: "";
+}
+.image-missing .house-art {
+  position: absolute;
+  z-index: 1;
+  bottom: 12%;
+  left: 50%;
+  width: auto;
+  height: 68%;
+  max-width: 80%;
+  translate: -50%;
+}
+.image-missing.has-art > span {
+  position: absolute;
+  z-index: 1;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-xs);
+  background: var(--c-bg);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}

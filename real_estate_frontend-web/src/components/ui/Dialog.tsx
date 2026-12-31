@@ -43,7 +43,7 @@ export function Dialog({ open, onClose, title, side = "center", footer, children
   );
 }
 
-export function ConfirmDialog({ open, onClose, onConfirm, title, children, confirmLabel, cancelLabel = "Hủy", busy = false, error }: {
+export function ConfirmDialog({ open, onClose, onConfirm, title, children, confirmLabel, cancelLabel = "Hủy", tone = "danger", busy = false, error }: {
   open: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -51,13 +51,14 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, children, confi
   children: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
+  tone?: "danger" | "primary";
   busy?: boolean;
   error?: string;
 }) {
   return (
     <Dialog open={open} onClose={onClose} title={title} busy={busy} footer={<>
       <button type="button" className="button button-secondary" disabled={busy} onClick={onClose}>{cancelLabel}</button>
-      <LoadingButton type="button" className="button button-danger-solid" loading={busy} onClick={onConfirm}>{confirmLabel}</LoadingButton>
+      <LoadingButton type="button" className={`button ${tone === "danger" ? "button-danger-solid" : "button-primary"}`} loading={busy} onClick={onConfirm}>{confirmLabel}</LoadingButton>
     </>}>
       {children}
       {error && <p className="form-error" role="alert">{error}</p>}

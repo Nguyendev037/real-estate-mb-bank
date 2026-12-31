@@ -2,6 +2,7 @@ package com.ndnt.controllers.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ndnt.controllers.api.auth.AuthApiController;
+import com.ndnt.controllers.api.auth.OAuthApiController;
 import com.ndnt.controllers.api.auth.PasswordResetApiController;
 import com.ndnt.model.dto.UserDTO;
 import com.ndnt.model.dto.UserInfoDTO;
@@ -10,6 +11,7 @@ import com.ndnt.model.dto.request.ResetPasswordRequest;
 import com.ndnt.model.dto.request.VerifyOtpRequest;
 import com.ndnt.model.entity.UserEntity;
 import com.ndnt.services.interfaces.mail.EmailService;
+import com.ndnt.services.interfaces.auth.OAuthLoginService;
 import com.ndnt.services.interfaces.auth.OtpService;
 import com.ndnt.services.interfaces.user.UserService;
 import com.ndnt.utils.JwtUtils;
@@ -48,6 +50,9 @@ public class APILoginControllerTest {
     @Mock
     private OtpService otpService;
 
+    @Mock
+    private OAuthLoginService oauthLoginService;
+
     @BeforeEach
     void setUp() {
         AuthApiController authController = new AuthApiController(userService, jwtUtils);
@@ -60,6 +65,7 @@ public class APILoginControllerTest {
                         new com.ndnt.controlleradvices.InvalidDataExceptionHandler())
                 .build();
         objectMapper = new ObjectMapper();
+        lenient().when(emailService.isAvailable()).thenReturn(true);
     }
 
     @Test
@@ -79,7 +85,7 @@ public class APILoginControllerTest {
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
+                        .content("{\"username\":\"testuser\",\"password\":\"password123\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").value("mocked-jwt-token"));
 
@@ -99,7 +105,7 @@ public class APILoginControllerTest {
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
+                        .content("{\"username\":\"nonexistent\",\"password\":\"password123\"}"))
                 .andExpect(status().isNotFound())
                 .andExpect(result -> {
                     String content = result.getResponse().getContentAsString();
@@ -127,7 +133,7 @@ public class APILoginControllerTest {
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
+                        .content("{\"username\":\"testuser\",\"password\":\"wrongpassword\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(result -> {
                     String content = result.getResponse().getContentAsString();
@@ -161,6 +167,33 @@ public class APILoginControllerTest {
     }
 
     @Test
+    @DisplayName("POST /api/auth/register - Bỏ qua id, vai trò, trạng thái do client gửi")
+    void register_IgnoresClientControlledFields() throws Exception {
+        register_IgnoresClientControlledFields_Assert();
+    }
+
+    private void register_IgnoresClientControlledFields_Assert() throws Exception {
+        org.mockito.ArgumentCaptor<UserInfoDTO> captor = org.mockito.ArgumentCaptor.forClass(UserInfoDTO.class);
+        String body = "{\"id\":99,\"username\":\"newuser\",\"password\":\"password123\","
+                + "\"email\":\"newuser@gmail.com\",\"phone\":\"0987654321\",\"fullname\":\"New User\","
+                + "\"roleId\":1,\"roleCode\":\"ROLE_ADMIN\",\"roleName\":\"Admin\",\"status\":0}";
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Register Success"));
+
+        verify(userService, times(1)).createOrUpdateUser(captor.capture());
+        UserInfoDTO sent = captor.getValue();
+        org.junit.jupiter.api.Assertions.assertNull(sent.getId());
+        org.junit.jupiter.api.Assertions.assertNull(sent.getRoleId());
+        org.junit.jupiter.api.Assertions.assertNull(sent.getRoleCode());
+        org.junit.jupiter.api.Assertions.assertNull(sent.getRoleName());
+        org.junit.jupiter.api.Assertions.assertEquals(1, sent.getStatus());
+        org.junit.jupiter.api.Assertions.assertEquals("password123", sent.getPassword());
+    }
+
+    @Test
     @DisplayName("POST /api/auth/forgot-password - Tài khoản đã có email -> Gửi OTP thành công")
     void forgotPassword_WithExistingEmail_Success() throws Exception {
         ForgotPasswordRequest request = ForgotPasswordRequest.builder()
@@ -182,15 +215,15 @@ public class APILoginControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("OTP_SENT"))
                 .andExpect(jsonPath("$.hasEmail").value(true))
-                .andExpect(jsonPath("$.maskedEmail").value("us***@gmail.com"));
+                .andExpect(jsonPath("$.maskedEmail").value("email của bạn"));
 
         verify(otpService, times(1)).generateOtp("testuser", "user@gmail.com");
         verify(emailService, times(1)).sendOtpEmail(eq("user@gmail.com"), eq("123456"), eq("Nguyen Van A"));
     }
 
     @Test
-    @DisplayName("Forgot password requires a recovery email")
-    void forgotPassword_NoEmail_ReturnsConflict() throws Exception {
+    @DisplayName("Forgot password does not reveal accounts without email")
+    void forgotPassword_NoEmail_ReturnsGenericOtpSent() throws Exception {
         ForgotPasswordRequest request = ForgotPasswordRequest.builder()
                 .identifier("0987654321")
                 .build();
@@ -205,40 +238,39 @@ public class APILoginControllerTest {
         mockMvc.perform(post("/api/auth/forgot-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.status").value("EMAIL_NOT_CONFIGURED"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OTP_SENT"))
+                .andExpect(jsonPath("$.hasEmail").value(true))
+                .andExpect(jsonPath("$.maskedEmail").value("email của bạn"));
 
         verify(otpService, never()).generateOtp(any(), any());
         verify(emailService, never()).sendOtpEmail(any(), any(), any());
     }
 
     @Test
-    @DisplayName("Forgot password rejects an unregistered recipient")
-    void forgotPassword_NoEmail_RejectsUnregisteredRecipient() throws Exception {
+    @DisplayName("Forgot password does not reveal whether the account exists")
+    void forgotPassword_UnknownAccount_ReturnsSameGenericResponse() throws Exception {
         ForgotPasswordRequest request = ForgotPasswordRequest.builder()
-                .identifier("0987654321")
-                .email("newemail@gmail.com")
+                .identifier("missing-user")
                 .build();
 
-        UserEntity user = new UserEntity();
-        user.setUsername("phoneuser");
-        user.setPhone("0987654321");
-        user.setEmail(null);
-        user.setFullname("Phone User");
+        when(userService.findEntityByIdentifier("missing-user")).thenReturn(null);
 
-        when(userService.findEntityByIdentifier("0987654321")).thenReturn(user);
         mockMvc.perform(post("/api/auth/forgot-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.status").value("EMAIL_NOT_CONFIGURED"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OTP_SENT"))
+                .andExpect(jsonPath("$.hasEmail").value(true))
+                .andExpect(jsonPath("$.maskedEmail").value("email của bạn"));
 
         verify(otpService, never()).generateOtp(any(), any());
         verify(emailService, never()).sendOtpEmail(any(), any(), any());
     }
 
     @Test
-    void forgotPassword_WhenMailFails_ReturnsServiceUnavailable() throws Exception {
+    @DisplayName("Gửi thư lỗi thì câu trả lời giống hệt tài khoản không tồn tại")
+    void forgotPassword_WhenMailFails_DoesNotRevealTheAccount() throws Exception {
         UserEntity user = new UserEntity();
         user.setEmail("owner@example.invalid");
         when(userService.findEntityByIdentifier("testuser")).thenReturn(user);
@@ -249,8 +281,43 @@ public class APILoginControllerTest {
         mockMvc.perform(post("/api/auth/forgot-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"identifier\":\"testuser\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OTP_SENT"));
+    }
+
+    @Test
+    @DisplayName("Chưa cấu hình gửi thư thì mọi tài khoản đều nhận 503, không tra cứu tài khoản")
+    void forgotPassword_WithoutMailService_FailsForEveryone() throws Exception {
+        when(emailService.isAvailable()).thenReturn(false);
+
+        mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"identifier\":\"anyone\"}"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.status").value("EMAIL_UNAVAILABLE"));
+        verify(userService, never()).findEntityByIdentifier(any());
+    }
+
+    @Test
+    @DisplayName("Đăng ký: không mượn được email hay số điện thoại của người khác làm tên đăng nhập")
+    void register_RejectsUsernameThatLooksLikeSomeoneElsesContact() throws Exception {
+        for (String username : java.util.List.of("victim@example.invalid", "0911222333"))
+            mockMvc.perform(post("/api/auth/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"username\":\"" + username + "\",\"password\":\"secret-123\",\"phone\":\"0900000001\",\"email\":\"me@example.invalid\"}"))
+                    .andExpect(status().isBadRequest());
+        verify(userService, never()).createOrUpdateUser(any(com.ndnt.model.dto.UserInfoDTO.class));
+    }
+
+    @Test
+    @DisplayName("Đăng ký: thiếu mật khẩu hoặc dài quá 72 byte trả lỗi 400, không phải 500")
+    void register_RejectsMissingOrOversizedPassword() throws Exception {
+        for (String password : java.util.List.of("", "\"password\":\"" + "a".repeat(73) + "\",", "\"password\":\"" + "ậ".repeat(30) + "\","))
+            mockMvc.perform(post("/api/auth/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{" + password + "\"username\":\"newuser\",\"phone\":\"0900000001\"}"))
+                    .andExpect(status().isBadRequest());
+        verify(userService, never()).createOrUpdateUser(any(com.ndnt.model.dto.UserInfoDTO.class));
     }
 
     @Test
@@ -299,8 +366,8 @@ public class APILoginControllerTest {
                 .build();
 
         when(otpService.validateResetToken("testuser", "valid-token")).thenReturn(true);
-        when(otpService.getTargetEmail("testuser")).thenReturn("test@gmail.com");
-        doNothing().when(userService).resetPassword("testuser", "newPass1234", "test@gmail.com");
+        when(otpService.getTargetEmail("testuser")).thenReturn("owner@example.invalid");
+        doNothing().when(userService).resetPassword("testuser", "newPass1234", "owner@example.invalid");
         doNothing().when(otpService).clear("testuser");
 
         mockMvc.perform(post("/api/auth/reset-password")
@@ -309,7 +376,27 @@ public class APILoginControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"));
 
-        verify(userService, times(1)).resetPassword("testuser", "newPass1234", "test@gmail.com");
+        verify(userService, times(1)).resetPassword("testuser", "newPass1234", "owner@example.invalid");
         verify(otpService, times(1)).clear("testuser");
+    }
+
+    @Test
+    @DisplayName("POST /api/auth/clerk - Không trả mật khẩu trong JSON")
+    void clerk_DoesNotExposePasswordHash() throws Exception {
+        UserDTO user = new UserDTO();
+        user.setId(1);
+        user.setUsername("clerkuser");
+        user.setPassword("$2a$10$hash");
+        when(oauthLoginService.authenticate("clerk", "token")).thenReturn(java.util.Map.of(
+                "status", "SUCCESS", "token", "jwt", "user", user));
+        MockMvc oauthMvc = org.springframework.test.web.servlet.setup.MockMvcBuilders
+                .standaloneSetup(new OAuthApiController(oauthLoginService)).build();
+
+        oauthMvc.perform(post("/api/auth/clerk")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"token\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.username").value("clerkuser"))
+                .andExpect(jsonPath("$.user.password").doesNotExist());
     }
 }

@@ -67,7 +67,7 @@
 }
 .post-success-actions, .post-review-title { flex-wrap: wrap; }
 .post-review-address, .post-success-actions { justify-content: flex-start; }
-.post-review-price { font-size: var(--fs-2xl); font-weight: var(--fw-bold); }
+.post-review-price { color: var(--c-brand-ink); font-size: var(--fs-2xl); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .post-review-description { white-space: pre-wrap; }
 .post-success-icon, .post-checklist svg.lucide-check { color: var(--c-ok); }
 .post-checklist ul { padding: 0; list-style: none; }

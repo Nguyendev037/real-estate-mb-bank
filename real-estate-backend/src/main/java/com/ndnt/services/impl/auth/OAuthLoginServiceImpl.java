@@ -48,7 +48,7 @@ public class OAuthLoginServiceImpl implements OAuthLoginService {
             UserDTO existingUser = userService.findByUsername(profile.usernameKey());
 
             if (existingUser == null && profile.email() != null && !profile.email().isBlank()) {
-                UserEntity userByEmail = userService.findEntityByIdentifier(profile.email());
+                UserEntity userByEmail = userService.findEntityByEmail(profile.email());
                 if (userByEmail != null) {
                     if (userByEmail.getStatus() == null || userByEmail.getStatus() != 1) {
                         throw AuthApiException.payload(HttpStatus.FORBIDDEN,

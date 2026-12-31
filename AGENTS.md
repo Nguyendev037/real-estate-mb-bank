@@ -1,7 +1,7 @@
 # Quy tắc làm việc trong Monorepo `real-estate-platform`
 
 Dự án gồm 4 phân hệ chính:
-- `real-estate-backend/` — Spring Boot REST API, Admin Thymeleaf, Outbox (Mail & RabbitMQ).
+- `real-estate-backend/` — Spring Boot REST API (gồm API quản trị cho trang React `/admin` của web), Outbox (Mail & RabbitMQ).
 - `real-estate-ai/` — FastAPI Python RAG Chatbot (Qdrant + Postgres + Reranker).
 - `real_estate_frontend-web/` — React + TypeScript + Vite.
 - `real_estate_frontend-mobile/` — Flutter (Android/iOS).
@@ -22,7 +22,7 @@ Tương thích tự động cho cả **Antigravity** và **Codex**:
   - [.agents/rules/frontend.md](.agents/rules/frontend.md): Quy tắc kiểm chứng (`build`/`lint`), không tự sinh unit test ngoài yêu cầu, và chế độ đóng băng tạm thời Mobile.
   - [.agents/rules/web-to-mobile-handoff.md](.agents/rules/web-to-mobile-handoff.md): Cấu trúc 6 mục bắt buộc và trạng thái bàn giao Web → Mobile.
 - **Rule kiến trúc theo ngữ cảnh (`model_decision`)**:
-  - [.agents/rules/architecture-solid.md](.agents/rules/architecture-solid.md) & [docs/researchs/SOLID_ARCHITECTURE_REDESIGN.md](docs/researchs/SOLID_ARCHITECTURE_REDESIGN.md): Định hướng tách module, Feature-Sliced (`entities/` + `features/`), chuẩn lỗi `ProblemDetail` và dọn dẹp tầng hạ tầng khi scale lớn.
+  - [.agents/rules/architecture-solid.md](.agents/rules/architecture-solid.md): Định hướng tách module, Feature-Sliced (`entities/` + `features/`), chuẩn lỗi `ProblemDetail` và dọn dẹp tầng hạ tầng khi scale lớn.
 - **Skills chuyên dụng trong dự án**:
   - [.agents/skills/web-to-mobile-handoff/SKILL.md](.agents/skills/web-to-mobile-handoff/SKILL.md): Biểu mẫu chuẩn để ghi nhận hoặc rà soát bàn giao Web → Mobile.
   - `.agents/skills/impeccable/` & `.agents/skills/ui-ux-pro-max/`: Thiết kế, rà soát và tinh chỉnh giao diện UI/UX.

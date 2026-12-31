@@ -66,7 +66,7 @@ Tài liệu chatbot hiện hành ghi lại luồng Gemini, Qdrant, PostgreSQL, R
 | **Client Apps** | `Flutter App` | Flutter 3.24+, Dart, Material 3 | Ứng dụng di động phục vụ Người Mua / Người Bán (`Buyer Seller`), gọi REST API, gửi nhận STOMP messages qua WebSocket và giao tiếp SSE streaming với AI. |
 | **External Services** | `Google / Facebook Identity`, `Gemini LLM` | Google OAuth 2.0, Facebook Graph API, Google Gemini AI | Xác thực token người dùng không cần mật khẩu; sinh câu trả lời tự nhiên thông minh từ tri thức chuyên sâu BĐS. |
 | **AI Assistant** | `RAG API`, `RAG Pipeline` | FastAPI, LangChain, FAISS, Python (`routes.py`, `pipeline.py`) | Tiếp nhận truy vấn tư vấn pháp lý / định giá, trích xuất ngữ cảnh liên quan từ vector store FAISS và streaming kết quả về di động. |
-| **Core Backend** | `Admin Dashboard`, `Admin Properties`, `Admin Interactions` | Spring MVC, Thymeleaf | Giao diện và API dành cho `Admin Staff` theo dõi dữ liệu, kiểm duyệt tin đăng và quản lý lịch sử tương tác. |
+| **Core Backend** | `Admin Dashboard`, `Admin Properties`, `Admin Interactions` | Spring MVC, REST API, JWT | API quản trị `/api/secure/admin/**` cho `ROLE_ADMIN` và `ROLE_STAFF`; giao diện quản trị là trang React `/admin` của Web. |
 | **Core Backend** | `Property API`, `Interaction API`, `WebSocket Chat`, `Auth API` | Spring Boot REST Controller, WebSocket STOMP Message Broker | Xử lý các nghiệp vụ cốt lõi: đăng bài, lọc tin, ghi nhận tin yêu thích, nhắn tin trực tiếp 1-1 và xác thực tài khoản. |
 | **Service Layer** | `Property Service`, `Interaction Service`, `User Service`, `JWT Security` | Spring Data JPA Service, `JwtFilter.java`, `UserService.java` | Hiện thực hóa nghiệp vụ nghiệp vụ, điều phối đọc/ghi cơ sở dữ liệu, phân quyền tài khoản và cấp phát JWT Token. |
 | **Data Services** | `FAISS Index`, `Property Repo`, `Interaction Repo`, `Cloudinary`, `SQL Database` | FAISS (`index.faiss`), Spring Data JPA, Cloudinary CDN, MySQL / PostgreSQL | Lưu trữ vector ngữ cảnh, kho hình ảnh bất động sản và cơ sở dữ liệu quan hệ lưu trữ dữ liệu vĩnh viễn (users, properties, interactions). |
@@ -90,6 +90,7 @@ Tài liệu chatbot hiện hành ghi lại luồng Gemini, Qdrant, PostgreSQL, R
 - **Khám phá bất động sản**: Duyệt và lọc tin mua hoặc thuê. Người dùng đăng nhập có thể xem ảnh, thông số và vị trí trên bản đồ Leaflet, lưu tin quan tâm và quản lý hồ sơ.
 - **Quản lý tin đăng**: Đăng tin kèm ảnh, xem danh sách phân trang và theo dõi xét duyệt. Chủ tin có thể đọc lý do từ chối, lưu chỉnh sửa và gửi lại tin để xét duyệt.
 - **Trợ lý AI trên trình duyệt**: Nhận câu trả lời từng phần qua SSE v2, hiển thị thẻ bất động sản và hỗ trợ câu hỏi nối tiếp như *“Cho tôi biết thêm về tin thứ hai”*. Người dùng có thể dừng phản hồi đang chạy.
+- **Quản trị web tại `/admin`**: Tài khoản có vai trò `ROLE_ADMIN` hoặc `ROLE_STAFF` đăng nhập để quản lý tin đăng, liên hệ, nhân viên, lịch trực, tài khoản và danh mục.
 - **Phạm vi tích hợp**: Các màn hình khôi phục mật khẩu, tin nhắn và khách hàng quan tâm trên web đang chờ kết nối nghiệp vụ.
 
 [Truy cập Web Nhà Thật (nhtr.id.vn)](https://nhtr.id.vn) · [Chạy frontend web cục bộ](real_estate_frontend-web/README.md#chạy-local) · [Kế hoạch & bàn giao deploy](docs/planning/DEPLOY_CLOUDFLARE_RAILWAY.md) · [Tích hợp và benchmark chatbot web](docs/frontend/CHATBOT_WEB_IMPROVEMENTS.md)
@@ -97,7 +98,7 @@ Tài liệu chatbot hiện hành ghi lại luồng Gemini, Qdrant, PostgreSQL, R
 ### 4.3. Hệ Thống Dịch Vụ Lõi (Spring Boot)
 - **Kiến trúc phân tầng chuẩn mực**: Tách biệt rõ rệt `Controller`, `Service`, `Repository`, `Entity`, `DTO` và `Converter`.
 - **Hệ thống bảo mật đa tầng**: Cấu hình Spring Security với cơ chế JWT Stateless Authentication, phân quyền vai trò (Role-Based Access Control).
-- **Trang quản trị Admin Web**: Tích hợp sẵn Thymeleaf quản lý người dùng, danh mục, khu vực địa lý và bài đăng trực tiếp trên trình duyệt.
+- **Quản trị web tại `/admin`**: Trang React của `real_estate_frontend-web` quản lý người dùng, danh mục, khu vực địa lý, tin đăng, lịch trực và phân công. Trang gọi REST `/api/secure/admin/**` bằng JWT từ `POST /api/auth/login`; tài khoản cần vai trò `ROLE_ADMIN` hoặc `ROLE_STAFF`.
 - **Đồng bộ hóa tin nhắn**: Xử lý hàng đợi tin nhắn WebSocket và lưu vết lịch sử tương tác khách hàng.
 - **Hỗ trợ đa cơ sở dữ liệu**: Dễ dàng chuyển đổi giữa MySQL (chạy local) và PostgreSQL Supabase (chạy production) chỉ qua profile cấu hình.
 
@@ -114,7 +115,7 @@ Tài liệu chatbot hiện hành ghi lại luồng Gemini, Qdrant, PostgreSQL, R
 real-estate-platform/
 ├── real_estate_frontend-web/      # Web Nhà Thật bằng React
 ├── real_estate_frontend-mobile/   # Ứng dụng di động bằng Flutter
-├── real-estate-backend/           # REST API, WebSocket và trang quản trị
+├── real-estate-backend/           # REST API, WebSocket và API quản trị
 ├── real-estate-ai/                # API chatbot RAG và worker lập chỉ mục
 └── docs/                         # Kiến trúc, tích hợp và bàn giao
 ```
@@ -217,7 +218,7 @@ spring.datasource.driver-class-name=org.postgresql.Driver
 4. **Kiểm tra trạng thái Backend**:
    - Mở trình duyệt truy cập: `http://localhost:8080/api/properties`
    - Nếu nhận về kết quả JSON trạng thái `200 OK` (hoặc mảng bài đăng rỗng `[]`), backend đã khởi động thành công!
-   - Bạn cũng có thể truy cập trang quản trị web admin tại: `http://localhost:8080/`
+   - Trang quản trị nằm ở web: chạy `real_estate_frontend-web` rồi mở `http://localhost:5173/admin`. Đăng nhập bằng tài khoản có vai trò `ROLE_ADMIN` hoặc `ROLE_STAFF`.
 
 ---
 

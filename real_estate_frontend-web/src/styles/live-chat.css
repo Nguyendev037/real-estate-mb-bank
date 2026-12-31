@@ -140,3 +140,6 @@
 @media (max-width: 767px) {
   .messages-page .messages-workspace { max-height: calc(100dvh - var(--header-h) - var(--bottom-nav-h) - 5rem - env(safe-area-inset-bottom)); }
 }
+.conversation-person { display: flex; align-items: center; gap: var(--sp-3); }
+.conversation-list li a { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-3); }
+.conversation-list .person-avatar { grid-row: 1 / span 3; }

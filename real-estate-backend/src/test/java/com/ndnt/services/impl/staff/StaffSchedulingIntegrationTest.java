@@ -27,6 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.url=jdbc:h2:mem:staffschedule;MODE=MYSQL;NON_KEYWORDS=USER;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=15000",
         "property.mail.review-inbox=backup@example.com"})
 class StaffSchedulingIntegrationTest {
+    private static final String ADMIN = "/api/secure/admin";
+    @Autowired com.ndnt.utils.JwtUtils jwt;
     @Autowired StaffScheduleService service;
     @Autowired StaffScheduleConfigRepository configs;
     @Autowired StaffScheduleWeekRepository weeks;
@@ -158,54 +160,53 @@ class StaffSchedulingIntegrationTest {
         assertEquals(0,service.person(staffId,target.start()).shifts());
         assertThrows(PropertyProblem.class,() -> service.copy(target.start(),target.version(),false));
     }
-    @Test void adminTemplatesRenderAndSecurityProtectsWrites() throws Exception {
+    @Test void adminApiServesScheduleAndProtectsWrites() throws Exception {
         assign(next);
-        mvc.perform(get("/admin/staff").with(user("admin").roles("ADMIN"))).andExpect(status().isOk());
-        mvc.perform(get("/admin/staff/"+staffId).param("week",next.toString()).with(user("admin").roles("ADMIN"))).andExpect(status().isOk());
-        mvc.perform(get("/admin/staff-schedule").param("week",next.toString()).with(user("admin").roles("ADMIN"))).andExpect(status().isOk());
-        mvc.perform(get("/admin/staff").param("week",next.plusDays(2).toString()).with(user("admin").roles("ADMIN")))
-                .andExpect(status().isOk()).andExpect(model().attribute("selectedWeek",next))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/staff-schedule?week="+next)));
-        mvc.perform(get("/admin/staff").param("week","invalid-date").with(user("admin").roles("ADMIN")))
+        String admin=bearer("admin","ROLE_ADMIN"), colleague=bearer(users.findById(staffId).orElseThrow().getUsername(),"ROLE_STAFF"), customer=bearer("customer","ROLE_USER");
+        mvc.perform(get(ADMIN+"/staff").param("week",next.plusDays(2).toString()).header("Authorization",admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.id=="+staffId+")].shifts").value(2));
+        mvc.perform(get(ADMIN+"/staff").param("week","invalid-date").header("Authorization",admin)).andExpect(status().isUnprocessableEntity());
+        mvc.perform(get(ADMIN+"/staff/workload").header("Authorization",admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[*].id",org.hamcrest.Matchers.hasItem(staffId)));
+        String email="review"+staffId+"@gmail.com";
+        mvc.perform(get(ADMIN+"/schedule").param("week",next.toString()).header("Authorization",admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.week.start").value(next.toString())).andExpect(jsonPath("$.configuration").exists())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(email)));
+        mvc.perform(get(ADMIN+"/schedule").param("week",next.toString()).header("Authorization",colleague))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.editable").value(false)).andExpect(jsonPath("$.configuration").isEmpty())
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(email))));
+        mvc.perform(get(ADMIN+"/schedule").header("Authorization",customer)).andExpect(status().isForbidden());
+        mvc.perform(get(ADMIN+"/schedule")).andExpect(status().isUnauthorized());
+        String range="{\"from\":\""+next+"\",\"to\":\""+next+"\",\"days\":[1],\"shifts\":[1],\"remove\":false";
+        mvc.perform(get(ADMIN+"/staff").header("Authorization",colleague)).andExpect(status().isForbidden());
+        for (var write : List.of(post(ADMIN+"/schedule/copy"),put(ADMIN+"/schedule/configuration"),put(ADMIN+"/staff/"+staffId+"/profile"),
+                post(ADMIN+"/staff/"+staffId+"/assignments"),post(ADMIN+"/staff/"+staffId+"/assignments/preview")))
+            mvc.perform(write.header("Authorization",colleague).contentType("application/json").content(range+"}")).andExpect(status().isForbidden());
+        mvc.perform(post(ADMIN+"/staff/"+staffId+"/assignments/preview").header("Authorization",admin).contentType("application/json").content(range+"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.slots[0].exists").value(true)).andExpect(jsonPath("$.versions").isNotEmpty());
+        mvc.perform(post(ADMIN+"/staff/"+staffId+"/assignments/preview").header("Authorization",admin).contentType("application/json").content("{\"from\":\"hôm nay\"}"))
                 .andExpect(status().isUnprocessableEntity());
-        var staff = users.findById(staffId).orElseThrow();
-        mvc.perform(get("/admin/staff-schedule").param("week",next.toString())
-                        .with(user(staff.getUsername()).roles("STAFF")))
-                .andExpect(status().isOk()).andExpect(model().attribute("ownShifts",2L))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Chỉ hiện ca của tôi")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("/admin/staff-schedule/configure"))))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("/admin/staff-schedule/copy"))))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(staff.getEmail() == null ? "review"+staffId+"@gmail.com" : staff.getEmail()))));
-        mvc.perform(get("/admin/staff").with(user("staff").roles("STAFF"))).andExpect(status().isForbidden());
-        mvc.perform(get("/admin/staff/"+staffId).with(user("staff").roles("STAFF"))).andExpect(status().isForbidden());
-        mvc.perform(get("/admin/staff-schedule").with(user("customer").roles("USER"))).andExpect(status().isForbidden());
-        mvc.perform(post("/admin/staff-schedule/copy").with(user("admin").roles("ADMIN"))).andExpect(status().isForbidden());
-        mvc.perform(post("/admin/error").with(csrf()).with(user("admin").roles("ADMIN")))
-                .andExpect(status().isForbidden()).andExpect(view().name("error/error"));
-        mvc.perform(post("/admin/staff-schedule/copy").with(csrf()).with(user("staff").roles("STAFF"))).andExpect(status().isForbidden());
-        mvc.perform(post("/admin/staff-schedule/configure").with(csrf()).with(user("staff").roles("STAFF"))).andExpect(status().isForbidden());
-        mvc.perform(post("/admin/staff/"+staffId+"/assignments/preview").with(csrf()).with(user("admin").roles("ADMIN"))
-                .param("from",next.toString()).param("to",next.toString()).param("days","1").param("shifts","1")
-                .param("week",next.plusWeeks(1).toString()))
-                .andExpect(status().isOk()).andExpect(model().attribute("selectedWeek",next.plusWeeks(1)))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Xác nhận lưu")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/staff/"+staffId+"?week="+next.plusWeeks(1))));
         var person=service.person(staffId,next);
-        mvc.perform(post("/admin/staff/"+staffId+"/moderation-profile").with(csrf()).with(user("admin").roles("ADMIN"))
-                .param("email",person.email()).param("enabled","true").param("version",Long.toString(person.version()))
-                .param("week",next.plusDays(2).toString()))
-                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/admin/staff/"+staffId+"?week="+next));
+        String profile="{\"email\":\""+person.email()+"\",\"enabled\":true,\"version\":"+person.version()+"}";
+        mvc.perform(put(ADMIN+"/staff/"+staffId+"/profile").header("Authorization",admin).contentType("application/json").content(profile)).andExpect(status().isNoContent());
         var configuration=service.configuration();
-        mvc.perform(post("/admin/staff-schedule/configure").with(csrf()).with(user("admin").roles("ADMIN"))
-                .param("firstStart","08:00").param("firstEnd","12:00").param("secondStart","13:00").param("secondEnd","17:00")
-                .param("version",Long.toString(configuration.version())).param("week",next.plusDays(2).toString()))
-                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/admin/staff-schedule?week="+next));
+        mvc.perform(put(ADMIN+"/schedule/configuration").header("Authorization",admin).contentType("application/json")
+                .content("{\"firstStart\":\"08:00\",\"firstEnd\":\"12:00\",\"secondStart\":\"13:00\",\"secondEnd\":\"17:00\",\"version\":"+configuration.version()+"}"))
+                .andExpect(status().isNoContent());
         admin();
         var preview=service.preview(staffId,next,next,List.of(1),List.of(1),false);
-        mvc.perform(post("/admin/staff/"+staffId+"/assignments").with(csrf()).with(user("admin").roles("ADMIN"))
-                .param("from",next.toString()).param("to",next.toString()).param("days","1").param("shifts","1")
-                .param("versions",preview.versions()).param("week",next.plusWeeks(1).toString()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/admin/staff/"+staffId+"?week="+next.plusWeeks(1)));
+        mvc.perform(post(ADMIN+"/staff/"+staffId+"/assignments").header("Authorization",admin).contentType("application/json")
+                .content(range+",\"versions\":\""+preview.versions()+"\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.message").isNotEmpty());
+    }
+    private String bearer(String username,String role) throws Exception {
+        // Quyền được hỏi lại từ cơ sở dữ liệu ở mỗi yêu cầu, nên tài khoản phải có thật.
+        if (!users.existsByUsername(username)) {
+            var code=roles.getByCode(role);
+            if (code==null) { code=new RoleEntity(); code.setCode(role); code.setName(role); code=roles.save(code); }
+            var account=new UserEntity(); account.setUsername(username); account.setPassword("unused"); account.setStatus(1); account.setRole(code);
+            users.save(account);
+        }
+        var user=new com.ndnt.model.dto.UserDTO(); user.setId(1); user.setUsername(username); user.setRoleCode(role);
+        return "Bearer "+jwt.generateToken(user);
     }
 }

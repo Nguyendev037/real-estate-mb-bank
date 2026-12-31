@@ -1,6 +1,6 @@
 # Đặc tả quản lý nhân viên, lịch trực và điều phối HUMAN_REVIEW
 
-> Tài liệu giao việc cho agent triển khai Backend Spring Boot và Admin Thymeleaf.
+> Tài liệu giao việc cho agent triển khai Backend Spring Boot và bảng quản trị web.
 > Ngày: 16/12/2026, múi giờ nghiệp vụ `Asia/Ho_Chi_Minh`.
 > Đây là đặc tả, chưa phải tính năng đã triển khai. Phần **Đã yêu cầu** là yêu cầu chủ dự án; phần **Đề xuất** là quy ước để rà soát khi triển khai.
 
@@ -14,7 +14,7 @@
 - Có trang thời khóa biểu thể hiện thứ, ngày, giờ và tên các nhân viên trực.
 - Tin AI không xử lý chắc chắn được chuyển `HUMAN_REVIEW`; email tới nhân viên đang trực để kiểm tra thủ công.
 
-Phạm vi triển khai: `real-estate-backend/` với Admin Thymeleaf hiện có. Không sửa Flutter. Không xây hệ thống chấm công, lương hoặc theo dõi trạng thái online ở v1. Lịch được phân công là nguồn xác định trực, không phụ thuộc việc trình duyệt nhân viên đang mở.
+Phạm vi triển khai: `real-estate-backend/` với bảng quản trị web React tại `/admin` của `real_estate_frontend-web`. Ngày 31/12/2026, bảng quản trị Thymeleaf (`controllers/admin`, `templates`, `static`) đã bị xóa. Không sửa Flutter. Không xây hệ thống chấm công, lương hoặc theo dõi trạng thái online ở v1. Lịch được phân công là nguồn xác định trực, không phụ thuộc việc trình duyệt nhân viên đang mở.
 
 Liên quan: [chính sách moderation](../moderation/MODERATION_POLICY_V1.md),
 [chính sách nội dung/spam](../moderation/CONTENT_AND_SPAM_POLICY_V1.md).
@@ -23,7 +23,7 @@ Liên quan: [chính sách moderation](../moderation/MODERATION_POLICY_V1.md),
 
 ## 2. Nhân viên và phân quyền
 
-Tái sử dụng tài khoản/role hiện có; agent cần đọc `UserEntity`, controller Admin và security trước khi chọn cách mở rộng. Không tạo hệ thống đăng nhập riêng.
+Tái sử dụng tài khoản/role hiện có; agent cần đọc `UserEntity`, `controllers/api/admin/` và `configs/AdminApiSecurityConfig.java` trước khi chọn cách mở rộng. Không tạo hệ thống đăng nhập riêng.
 
 | Vai trò | Quyền |
 |---|---|
@@ -135,28 +135,31 @@ Cùng tin có thể được thông báo lần nữa khi bàn giao ca: dùng đ�
 
 Không dùng chỉ `(tin, phiên bản, loại mail, email)` cho mọi lần bàn giao vì sẽ chặn thông báo hợp lệ ở ca sau. Không dùng cache RAM làm nguồn lịch/claim/tác vụ duy nhất.
 
-## 9. Gợi ý route và tổ chức mã
+## 9. Route và tổ chức mã
 
-Route đề xuất, chưa phải API đã triển khai:
+Route hiện hành nằm dưới `/api/secure/admin`, xác thực bằng JWT của `POST /api/auth/login`. Quyền theo [AdminApiSecurityConfig.java](../../real-estate-backend/src/main/java/com/ndnt/configs/AdminApiSecurityConfig.java). Không còn form SSR, phiên hay CSRF.
 
-| Màn hình/thao tác | Route gợi ý |
-|---|---|
-| Danh sách nhân viên | `GET /admin/staff` |
-| Chi tiết nhân viên | `GET /admin/staff/{id}` |
-| Cập nhật thông tin nhận việc | `POST /admin/staff/{id}/moderation-profile` |
-| Phân công theo khoảng ngày | `POST /admin/staff/{id}/assignments` |
-| Gỡ phân công đã chọn | `POST /admin/staff/{id}/assignments/remove` |
-| Thời khóa biểu tuần | `GET /admin/staff-schedule?week=YYYY-MM-DD` |
-| Sao chép/xác nhận tuần | `POST /admin/staff-schedule/copy` |
-| Chủ động để trống tuần | `POST /admin/staff-schedule/empty` |
-| Hàng đợi staff | `GET /admin/moderation/reviews` |
-| Nhận xử lý/giao lại | `POST /admin/moderation/reviews/{id}/claim` và route Admin reassign |
+| Thao tác | Route mới | Quyền và tham số chính |
+|---|---|---|
+| Danh sách nhân viên | `GET /api/secure/admin/staff?week=YYYY-MM-DD&q=&enabled=` (cũ `GET /admin/staff`) | ADMIN. Trả `Person[]`; `week` quy về thứ Hai, `q` tìm theo tên/email, `enabled` lọc trạng thái nhận việc. |
+| Thông tin nhận việc | `PUT /api/secure/admin/staff/{id}/profile` (cũ `POST /admin/staff/{id}/moderation-profile`) | ADMIN. Body `{email, enabled, version}`; trả `204`. |
+| Phân công theo khoảng ngày | `POST /api/secure/admin/staff/{id}/assignments/preview` rồi `POST /api/secure/admin/staff/{id}/assignments` | ADMIN. Body `{from, to, days, shifts, remove}`; bước xác nhận gửi thêm `versions`. Preview trả `slots[]` và `versions`; lưu trả `{message}`. |
+| Gỡ phân công | Nằm trong `POST /api/secure/admin/staff/{id}/assignments` với `remove: true` | ADMIN. Không còn route `/assignments/remove` riêng. |
+| Thời khóa biểu tuần | `GET /api/secure/admin/schedule?week=YYYY-MM-DD` (cũ `GET /admin/staff-schedule?week=`) | ADMIN và STAFF. Trả `{week, editable, configuration}`. STAFF nhận lịch không email, `editable=false`, `configuration=null`. |
+| Sao chép tuần | `POST /api/secure/admin/schedule/copy` (cũ `POST /admin/staff-schedule/copy`) | ADMIN. Body `{week, version, empty}`; trả `204`. |
+| Chủ động để trống tuần | `POST /api/secure/admin/schedule/copy` với `empty: true` (cũ `POST /admin/staff-schedule/empty`) | ADMIN. Trả `204`. |
+| Cấu hình giờ hai ca | `PUT /api/secure/admin/schedule/configuration` (cũ `POST /admin/staff-schedule/configure`) | ADMIN. Body `{firstStart, firstEnd, secondStart, secondEnd, version}`; trả `204`. |
+| Tải việc nhân viên | `GET /api/secure/admin/staff/workload` | ADMIN. Trả `Workload[]` gồm `onDuty` và `waiting`. |
+| Khung trang quản trị | `GET /api/secure/admin/workspace` | ADMIN và STAFF. Trả tên, avatar, cờ admin, số tin chờ và người trực hôm nay. |
 
-- Form SSR phải bảo vệ CSRF theo security hiện có. Tham số ID không được bỏ qua kiểm tra quyền đối tượng.
-- Gửi optimistic version khi lưu lịch; xung đột thì yêu cầu tải lại, không âm thầm ghi đè lịch Admin khác vừa sửa.
-- Invalid date/ca → validation; trái quyền → 403; đối tượng không tồn tại → 404; lịch/claim/phiên bản xung đột → 409 hoặc xử lý form tương đương. Tái sử dụng ProblemDetail/controller advice hiện có cho REST.
-- Controller mỏng, tách use case lịch, truy vấn thời khóa biểu, giải quyết người trực và điều phối moderation. Theo `controllers/admin/`, `services/` interface, `services/impl/`, `repositories/`, `model/` hiện có.
+- Không còn route `/admin/staff/{id}` riêng. Chi tiết nhân viên, sửa nhận việc và xếp ca nằm trong hộp thoại của màn hình `/admin/staff`. Không còn route `/admin/moderation/reviews`, claim hay reassign.
+- Ngày nhận theo ISO `YYYY-MM-DD`, giờ theo ISO `HH:mm` hoặc `HH:mm:ss`. `week` chọn bất kỳ ngày nào trong tuần và quy về thứ Hai; bỏ `week` dùng tuần hiện tại theo `Asia/Ho_Chi_Minh`.
+- Gửi optimistic version khi lưu. Xung đột trả `409` với `detail: "SCHEDULE_CONFLICT"`, yêu cầu tải lại; không âm thầm ghi đè.
+- Ngày/giờ sai hoặc thiếu thứ/ca ở lịch trả `422` với `detail: "VALIDATION_ERROR"`; nhân viên không tồn tại trả `404`; trái quyền trả `403`; chưa đăng nhập trả `401`.
+- Lỗi dữ liệu ở các controller admin trả `400` với `detail: "VALIDATION_ERROR"` và `data` là map tên ô -> lời báo ([AdminApiProblemHandler.java](../../real-estate-backend/src/main/java/com/ndnt/controlleradvices/AdminApiProblemHandler.java)).
+- Controller mỏng, tách use case lịch, truy vấn thời khóa biểu, giải quyết người trực và điều phối moderation. Bố cục theo `controllers/api/admin/`, `controllers/api/**`, `services/` interface, `services/impl/`, `repositories/`, `model/`.
 - Lịch trực và điều phối nằm trong Spring Boot; FastAPI moderation không phụ thuộc lịch hoặc quyền quản trị nhân viên.
+- Giao diện quản trị React nằm ở [AdminScheduleScreen.tsx](../../real_estate_frontend-web/src/screens/admin/AdminScheduleScreen.tsx), [AdminStaffScreen.tsx](../../real_estate_frontend-web/src/screens/admin/AdminStaffScreen.tsx), gọi API qua [adminApi.ts](../../real_estate_frontend-web/src/services/api/admin/adminApi.ts).
 
 ## 10. Lộ trình cho agent triển khai
 
@@ -177,7 +180,7 @@ Nếu phần HUMAN_REVIEW chưa tồn tại, hoàn thiện quản lý lịch và
 - Thời khóa biểu đúng thứ/ngày/giờ/tên, thể hiện ô rỗng và nguồn kế thừa.
 - Tuần mới tự kế thừa tuần trước; qua nhiều tuần không thao tác vẫn có lịch đúng. Tuần chủ động để trống không tự hồi sinh.
 - Hai instance cùng tạo tuần/điều phối/nhận việc không tạo lịch, mail hoặc claim trùng.
-- Staff/user không sửa hoặc đọc dữ liệu quản trị trái quyền bằng gọi route trực tiếp; form có CSRF.
+- Staff/user không sửa hoặc đọc dữ liệu quản trị trái quyền bằng gọi route trực tiếp; API kiểm tra JWT và quyền.
 - Tin chuyển HUMAN_REVIEW trong ca chỉ mail staff đang trực đủ điều kiện; người không trực không nhận.
 - Đúng ranh giới ca/ngày/thứ Hai và timezone cho ra người nhận đúng; khoảng nghỉ áp dụng fallback.
 - Không có staff/fallback lỗi thì tin vẫn trong hàng đợi; không được xuất bản hoặc biến mất.
@@ -199,6 +202,17 @@ Các điểm này không thay đổi yêu cầu cốt lõi: quản lý ca theo t
 
 ## 13. Hiện trạng triển khai, cập nhật ngày 18/12/2026
 
+> Ghi chú: các route `/admin/...`, phiên đăng nhập và CSRF trong nhật ký theo ngày bên dưới là của bản Thymeleaf cũ đã bị xóa ngày 31/12/2026.
+
+### Quản trị React cập nhật 31/12/2026
+
+- Bảng quản trị Thymeleaf (`controllers/admin/`, `templates/`, `static/`) đã bị xóa. Không còn `/admin/login`, phiên hay CSRF.
+- Quản trị là trang React tại `/admin` trong `real_estate_frontend-web`: `screens/admin/`, `features/admin/`, `layouts/AdminLayout.tsx`, `services/api/admin/adminApi.ts`. Trang gọi REST `/api/secure/admin/**` bằng header `Authorization: Bearer <JWT>` cấp từ `POST /api/auth/login`.
+- Quyền theo [AdminApiSecurityConfig.java](../../real-estate-backend/src/main/java/com/ndnt/configs/AdminApiSecurityConfig.java): `ROLE_ADMIN` và `ROLE_STAFF` được đọc `/workspace`, `/schedule`, `/catalogs/*`, `/properties`, `/properties/counts`, `/properties/{id}`, `/properties/{id}/review`, `/interactions`; được ghi `POST /properties`, `POST /interactions`, `DELETE /properties/{id}`, `DELETE /interactions/{id}`. Các endpoint còn lại chỉ `ROLE_ADMIN`.
+- Lỗi dữ liệu ở khu quản trị trả `400` với `data` là map tên ô -> lời báo ([AdminApiProblemHandler.java](../../real-estate-backend/src/main/java/com/ndnt/controlleradvices/AdminApiProblemHandler.java)).
+- Trợ lý soát tin ở `GET /api/secure/admin/properties/{id}/review` dùng luật có sẵn (diện tích, giá, tiêu đề trùng, so giá mỗi m²); chưa gọi mô hình AI.
+- Bàn giao: [WEB_TO_MOBILE_HANDOFF.md](../handoffs/WEB_TO_MOBILE_HANDOFF.md#bản-nâng-cấp-31122026-quản-trị-react-trợ-lý-ai-có-công-cụ-siết-quyền-api).
+
 ### Giao diện ADMIN / STAFF cập nhật 25/12/2026
 
 - ADMIN dùng danh sách nhân viên → hồ sơ/phân ca → xem trước tác động → xác nhận. Giao diện phân biệt tài khoản bị khóa, bật/tắt nhận việc, số ca và số ca thực sự thay đổi. Có chọn nhanh thứ, đếm ca được chọn, kiểm tra khoảng ngày tối đa 366 ngày và ít nhất một thứ/ca; Backend tiếp tục kiểm tra giờ ca, quyền, CSRF và revision.
@@ -208,10 +222,10 @@ Các điểm này không thay đổi yêu cầu cốt lõi: quản lý ca theo t
 
 ### Đã hiện thực
 
-- Admin: `/admin/staff`, `/admin/staff/{id}`, form Gmail/bật-tắt nhận việc, lọc/tìm kiếm và số ca theo tuần. Tái sử dụng quản lý tài khoản hiện có để tạo/khóa tài khoản staff.
+- Admin: màn hình `/admin/staff` với danh sách, hộp thoại sửa Gmail/bật-tắt nhận việc, lọc/tìm kiếm, số ca theo tuần và hộp thoại xếp ca; tái sử dụng quản lý tài khoản hiện có để tạo/khóa tài khoản staff.
 - Phân công theo khoảng ngày tối đa 366 ngày, chọn thứ và ca 1/2, xem trước rồi xác nhận thêm hoặc gỡ; gỡ chỉ tác động nhân viên được chọn.
-- `/admin/staff-schedule`: thời khóa biểu 7 ngày × 2 ca, lịch dự kiến, nguồn kế thừa và cảnh báo chưa có người trực/nhân viên không còn đủ điều kiện.
-- Staff được xem lịch, không được sửa hoặc truy cập quản lý nhân viên. Kiểm tra Admin ở cả route và service ghi; các form POST dùng CSRF của Spring Security/Thymeleaf.
+- `/admin/schedule`: thời khóa biểu 7 ngày × 2 ca, lịch dự kiến, nguồn kế thừa và cảnh báo chưa có người trực/nhân viên không còn đủ điều kiện.
+- Staff được xem lịch qua `GET /api/secure/admin/schedule`, không được sửa hoặc truy cập quản lý nhân viên. Kiểm tra quyền ở `AdminApiSecurityConfig` và service ghi; API dùng JWT, không còn form SSR hay CSRF.
 - Snapshot giờ theo tuần; cấu hình mặc định `08:00–12:00`, `13:00–17:00`. Đổi mặc định áp dụng tuần mới, không sửa tuần đã lưu.
 - Kế thừa tuần, backfill tuần tự tối đa 520 tuần; tuần rỗng chủ động không khôi phục lịch cũ. Xem tương lai không ghi lịch; scheduler đầu tuần và resolver bù lịch nếu cần.
 - DB lock trên cấu hình lịch để tuần/kế thừa/thay đổi không trùng giữa các instance; preview có token revision để từ chối lưu khi dữ liệu đã đổi. Có audit trước/sau và ràng buộc unique phân công.
@@ -267,26 +281,26 @@ Ví dụ, lịch trực sáng thứ Hai của nhân viên A được lưu trong 
 
 ### Endpoint Admin quản lý và xem ca làm
 
-Các route được xử lý bởi [StaffScheduleController](../../real-estate-backend/src/main/java/com/ndnt/controllers/admin/StaffScheduleController.java), dùng phiên đăng nhập Admin và form Thymeleaf. Các yêu cầu POST gửi CSRF token từ form.
+Các route do [AdminScheduleApiController.java](../../real-estate-backend/src/main/java/com/ndnt/controllers/api/admin/AdminScheduleApiController.java) cung cấp dưới tiền tố `/api/secure/admin`, xác thực bằng JWT của `POST /api/auth/login`. Quyền theo [AdminApiSecurityConfig.java](../../real-estate-backend/src/main/java/com/ndnt/configs/AdminApiSecurityConfig.java). Không còn phiên hay CSRF. Giao diện gọi API qua [adminApi.ts](../../real_estate_frontend-web/src/services/api/admin/adminApi.ts), dùng ở [AdminScheduleScreen.tsx](../../real_estate_frontend-web/src/screens/admin/AdminScheduleScreen.tsx) và [AdminStaffScreen.tsx](../../real_estate_frontend-web/src/screens/admin/AdminStaffScreen.tsx).
 
-| Method | Endpoint | Chức năng và tham số |
+| Method | Endpoint | Chức năng, tham số và quyền |
 |---|---|---|
-| GET | `/admin/staff` | Danh sách tài khoản `ROLE_STAFF`, tìm bằng `q`, lọc nhận kiểm duyệt bằng `enabled`, xem số ca theo `week`. |
-| GET | `/admin/staff/{id}` | Thông tin nhận việc, form phân ca và lịch cá nhân trong `week`. |
-| GET | `/admin/staff-schedule` | Thời khóa biểu 7 ngày, 2 ca trong `week`. Admin và Staff được xem. |
-| POST | `/admin/staff/{id}/moderation-profile` | Lưu `email`, `enabled`, `version`; `week` giữ tuần đang xem khi quay lại chi tiết. |
-| POST | `/admin/staff/{id}/assignments/preview` | Xem trước theo `from`, `to`, danh sách `days` (1–7), `shifts` (1–2), `remove`; nhận thêm `week` để giữ ngữ cảnh điều hướng. |
-| POST | `/admin/staff/{id}/assignments` | Xác nhận thêm/gỡ ca với tham số của bước xem trước và token `versions`; `week` giữ tuần khi quay lại chi tiết. |
-| POST | `/admin/staff-schedule/copy` | Sao chép tuần trước hoặc để trống tuần qua `week`, `version`, `empty`. |
-| POST | `/admin/staff-schedule/configure` | Lưu `firstStart`, `firstEnd`, `secondStart`, `secondEnd`, `version`; `week` giữ tuần đang xem. |
+| GET | `/api/secure/admin/staff` | Danh sách tài khoản `ROLE_STAFF`; query `week`, `q`, `enabled`. ADMIN. |
+| GET | `/api/secure/admin/staff/workload` | Danh sách nhân viên kèm `onDuty`, `waiting` để giao việc. ADMIN. |
+| PUT | `/api/secure/admin/staff/{id}/profile` | Body `{email, enabled, version}`. ADMIN; trả `204`. |
+| POST | `/api/secure/admin/staff/{id}/assignments/preview` | Body `{from, to, days, shifts, remove}`; trả `Preview` gồm `slots[]` và `versions`. ADMIN. |
+| POST | `/api/secure/admin/staff/{id}/assignments` | Body như preview thêm `versions`; trả `{message}`. ADMIN. |
+| GET | `/api/secure/admin/schedule` | Query `week`; trả `{week, editable, configuration}`. ADMIN và STAFF; STAFF không nhận email và `configuration`. |
+| POST | `/api/secure/admin/schedule/copy` | Body `{week, version, empty}`; `empty=true` để trống tuần. ADMIN; trả `204`. |
+| PUT | `/api/secure/admin/schedule/configuration` | Body `{firstStart, firstEnd, secondStart, secondEnd, version}`. ADMIN; trả `204`. |
 
-Ngày nhận theo ISO `YYYY-MM-DD`, giờ theo ISO `HH:mm` hoặc `HH:mm:ss`. `week` chọn bất kỳ ngày nào trong tuần và được quy về thứ Hai. Khi bỏ `week`, các trang xem mặc định dùng tuần hiện tại theo múi giờ `Asia/Ho_Chi_Minh`. Form xác nhận phân ca cũ bỏ `week` sẽ quay về tuần chứa `from`.
+- Ngày nhận theo ISO `YYYY-MM-DD`, giờ theo ISO `HH:mm` hoặc `HH:mm:ss`. `week` chọn bất kỳ ngày nào trong tuần và được quy về thứ Hai. Khi bỏ `week`, các trang xem mặc định dùng tuần hiện tại theo múi giờ `Asia/Ho_Chi_Minh`.
+- Body `profile` gồm `email`, `enabled`, `version`. Body phân ca gồm `from`, `to`, `days` (1-7), `shifts` (1-2), `remove`; bước xác nhận gửi thêm `versions` lấy từ preview. Không còn tham số `week` trong các body này.
+- `GET /schedule` với STAFF đã lược bỏ email của từng người, trả `editable: false` và `configuration: null`. ADMIN nhận `configuration` và `editable` khi tuần chưa bắt đầu.
+- Ngày/giờ sai hoặc thiếu thứ/ca trả `422` với `detail: "VALIDATION_ERROR"`; ID nhân viên không tồn tại trả `404`; phiên bản dữ liệu cũ trả `409` với `detail: "SCHEDULE_CONFLICT"`; trái quyền trả `403`; chưa đăng nhập trả `401`.
+- Lỗi dữ liệu ở các controller admin trả `400` với `detail: "VALIDATION_ERROR"` và `data` là map tên ô -> lời báo ([AdminApiProblemHandler.java](../../real-estate-backend/src/main/java/com/ndnt/controlleradvices/AdminApiProblemHandler.java)).
 
-Điều hướng từ danh sách sang thời khóa biểu, từ chi tiết về danh sách, quay lại từ xem trước và chuyển hướng sau khi lưu đều giữ tuần đã chọn. Redirect ghi ngày dưới dạng ISO để tránh phụ thuộc định dạng ngày theo locale. Trang chi tiết hiển thị thông báo khi nhân viên có 0 ca trong tuần.
-
-Admin bắt đầu từ menu **Nhân viên & phân ca**, mở nhân viên, cấu hình Gmail và bật nhận kiểm duyệt, sau đó chọn ngày/thứ/ca để xem trước và xác nhận. Tài khoản phải hoạt động và bật nhận kiểm duyệt mới được thêm ca. Menu **Thời khóa biểu trực** mở lịch chung; chọn tuần hoặc chuyển tuần để xem các phân công.
-
-Ngày/giờ sai hoặc thiếu thứ/ca trả 422, ID nhân viên không tồn tại trả 404, phiên bản dữ liệu cũ trả 409. Trang `/admin/error` nhận cả GET và POST, trả 403 để xử lý đúng yêu cầu POST bị từ chối vì quyền hoặc CSRF.
+Admin mở menu **Nhân viên** trong `/admin`, sửa email nhận việc và bật nhận kiểm duyệt, sau đó bấm **Xếp ca** để chọn ngày/thứ/ca, xem trước rồi lưu. Tài khoản phải hoạt động và bật nhận kiểm duyệt mới được thêm ca. Menu **Lịch trực** mở thời khóa biểu chung; chọn tuần hoặc chuyển tuần để xem các phân công.
 
 ### Phần chờ luồng AI moderation
 
@@ -311,4 +325,4 @@ Không gọi resolver trực tiếp từ mô hình để chọn người nhận 
 - Backend compile và khởi động thành công trên cổng 8080. Đăng nhập Admin rồi gọi HTTP thực tế tới `/admin/staff`, `/admin/staff/8` và `/admin/staff-schedule`: cả ba trả 200 và render nội dung `staff-content`.
 - Sau khi cập nhật controller và template, kiểm tra HTTP trên MySQL local đạt cho tìm kiếm/lọc danh sách, tuần chuẩn hóa về thứ Hai, giữ tuần trong liên kết/form và POST xem trước phân ca. Các nhánh dữ liệu sai trả 422, thiếu nhân viên trả 404 và POST thiếu CSRF trả 403. Đã sửa route trang lỗi để POST bị từ chối hiển thị 403, khắc phục phản hồi 405 trước đó.
 - Chưa kiểm tra thao tác lưu phân ca trên MySQL, QA tương tác bằng browser, gửi mail thật hoặc migration trên PostgreSQL/production.
-- Bàn giao Admin SSR: [WEB_TO_MOBILE_HANDOFF.md](../handoffs/WEB_TO_MOBILE_HANDOFF.md#quản-lý-nhân-viên-và-lịch-trực); không cần sửa Flutter.
+- Bàn giao quản trị React và các thay đổi API/AI: [WEB_TO_MOBILE_HANDOFF.md](../handoffs/WEB_TO_MOBILE_HANDOFF.md#bản-nâng-cấp-31122026-quản-trị-react-trợ-lý-ai-có-công-cụ-siết-quyền-api). Quản trị React không cần sửa Flutter; các thay đổi API/AI có mục riêng trong bàn giao.

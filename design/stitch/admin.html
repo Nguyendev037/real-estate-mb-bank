@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Duyệt tin - Nhà Thật Admin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#b52600",
+            "surface-container": "#eaedfc",
+            "tertiary": "#0057b5",
+            "on-surface": "#171b26",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#e5e8f6",
+            "on-error": "#ffffff",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#2c303b",
+            "on-tertiary-container": "#f9f8ff",
+            "surface-container-highest": "#dfe2f0",
+            "background": "#faf9ff",
+            "on-background": "#171b26",
+            "on-tertiary-fixed-variant": "#004491",
+            "secondary": "#5c5e66",
+            "surface-bright": "#faf9ff",
+            "secondary-fixed-dim": "#c5c6cf",
+            "outline": "#8f7068",
+            "inverse-on-surface": "#edf0ff",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed": "#d7e2ff",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "on-primary-container": "#fff7f5",
+            "surface-container-low": "#f1f3ff",
+            "surface-variant": "#dfe2f0",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#e2e2ec",
+            "primary-container": "#d43812",
+            "primary": "#ad2400",
+            "on-surface-variant": "#5b403a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed": "#001a40",
+            "primary-fixed": "#ffdad2",
+            "inverse-primary": "#ffb4a3",
+            "on-secondary-container": "#62646c",
+            "on-secondary-fixed-variant": "#45464e",
+            "outline-variant": "#e4beb5",
+            "on-secondary-fixed": "#191b22",
+            "surface": "#faf9ff",
+            "surface-dim": "#d6d9e8",
+            "tertiary-container": "#006fe4",
+            "on-primary-fixed": "#3d0600",
+            "primary-fixed-dim": "#ffb4a3",
+            "secondary-container": "#e2e2ec",
+            "on-primary-fixed-variant": "#8b1b00",
+            "tertiary-fixed-dim": "#acc7ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Hanken Grotesk"],
+            "table-text": ["Hanken Grotesk"],
+            "page-title": ["Hanken Grotesk"],
+            "section-title": ["Hanken Grotesk"],
+            "secondary-text": ["Hanken Grotesk"],
+            "card-title": ["Hanken Grotesk"],
+            "body": ["Hanken Grotesk"],
+            "button-text": ["Hanken Grotesk"],
+            "page-title-mobile": ["Hanken Grotesk"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "table-text": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "page-title": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "section-title": ["19px", { "lineHeight": "26px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "secondary-text": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "card-title": ["15px", { "lineHeight": "22px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "body": ["15px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "button-text": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "page-title-mobile": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Hanken Grotesk', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased overflow-hidden">
+<div class="flex h-screen w-full">
+<aside class="docked fixed left-0 top-0 h-screen w-[232px] bg-inverse-surface border-r border-outline-variant flex flex-col justify-between py-space-lg px-space-md z-20">
+<div class="flex flex-col gap-space-lg">
+<div class="px-3">
+<div class="text-section-title font-section-title text-inverse-on-surface">Nhà Thật</div>
+<div class="text-label-sm font-label-sm text-secondary-fixed-dim mt-0.5">Admin Workspace</div>
+</div>
+<nav class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-3 py-2.5 text-button-text font-button-text text-secondary-fixed-dim pl-3 hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Tổng quan</span>
+</a>
+<a class="flex items-center justify-between py-2.5 text-button-text font-button-text text-inverse-on-surface border-l-2 border-primary-container pl-3 font-medium transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">fact_check</span>
+<span>Duyệt tin</span>
+</span>
+<span class="bg-primary-container text-on-primary-container text-label-sm font-label-sm px-1.5 py-0.5 rounded-lg">12</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 text-button-text font-button-text text-secondary-fixed-dim pl-3 hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">real_estate_agent</span>
+<span>Tin đăng</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 text-button-text font-button-text text-secondary-fixed-dim pl-3 hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span>Khách hàng</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 text-button-text font-button-text text-secondary-fixed-dim pl-3 hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">person</span>
+<span>Người dùng</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 text-button-text font-button-text text-secondary-fixed-dim pl-3 hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">badge</span>
+<span>Nhân viên</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 text-button-text font-button-text text-secondary-fixed-dim pl-3 hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span>Lịch trực</span>
+</a>
+</nav>
+</div>
+<div class="px-3 pt-space-md border-t border-outline/30">
+<div class="text-label-sm font-label-sm text-secondary-fixed-dim">Phiên bản 2.4.0</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col pl-[232px] h-screen">
+<header class="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center w-full px-space-xl py-space-sm shrink-0">
+<div class="relative w-[380px]">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary">search</span>
+<input class="w-full pl-10 pr-3 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-table-text font-table-text text-on-surface placeholder:text-secondary focus:outline-none focus:border-primary-container transition-colors duration-150" id="searchInput" placeholder="Tìm theo mã tin, tiêu đề, người đăng" type="text"/>
+</div>
+<div class="flex items-center gap-space-md">
+<button aria-label="Thông báo" class="relative p-1.5 text-secondary hover:text-on-surface rounded-lg transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-primary-container rounded-full"></span>
+</button>
+<div class="h-5 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-2.5">
+<img class="w-7 h-7 rounded-lg object-cover border border-outline-variant" data-alt="Minimalist flat-style studio portrait of a Vietnamese female real estate operations moderator in neutral business attire against a clean off-white background, calm lighting, crisp editorial aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1_cKcy3tP5D4Hc2EJ4RjV09CPLJi4pqGI43tRzt30APPNntIA0qoqkIG8Zw8d-O0Qhplkl-9FAbx-7Q-B7lYZGuHZhflW3JhacjtM_b03QVByb9xZI_IWLKwRy6YkAQrB3mZeaEuGg-9EapMp2OpcKOjzFDFal_fHrXrtHJ00Bm260IF5zge0vh86Qe6unACsBzajq5MirRWkl0K08z6RlEjOexhgj0q3uHqGE0DZ7cliiMJiWVtSh0tk_ULNpg"/>
+<span class="text-table-text font-table-text text-on-surface font-medium">Minh Anh · Kiểm duyệt viên</span>
+</div>
+</div>
+</header>
+<main class="flex-1 flex overflow-hidden">
+<section class="w-[380px] shrink-0 border-r border-outline-variant bg-surface-container-lowest flex flex-col h-full">
+<div class="px-space-lg py-space-md border-b border-outline-variant flex items-center justify-between">
+<h2 class="text-section-title font-section-title text-on-surface">Hàng chờ duyệt</h2>
+<span class="text-secondary-text font-secondary-text text-secondary">12 tin đang chờ</span>
+</div>
+<div class="flex-1 overflow-y-auto divide-y divide-outline-variant" id="queueList">
+<button class="queue-item w-full text-left p-space-md bg-primary-fixed/40 border-l-2 border-primary-container flex gap-3 transition-colors duration-150" type="button">
+<img class="w-16 h-16 rounded-xl object-cover shrink-0 border border-outline-variant" data-alt="Clean architectural exterior of a modern three-story Vietnamese townhouse on a quiet paved residential alley, bright daylight, minimalist flat photography style, crisp white and warm neutral tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuArefyj7eSKWdiqQIIJp19THj9L2oZJl0AH71FGI8_0h0fR6sJMbwCZZquB-84obfkGYw-O3r8-Wx7zxb-Xe_qxfZrcmFs0SwN5fH9K4ev_jFrh_JhYUh33ju6LWWXvAxWhk9mp_pjekH1_q7Un13SBiC3bwBnizEIlhj_d96MxBOkxscTsMUjCpuUh8lOnL1SAeACRZTzxKQkOLzZVvY2zHQ6BveWRGWIwB9mJWFls1062JbHmM0uhLQEiEsk7-Q"/>
+<div class="flex-1 min-w-0">
+<div class="text-card-title font-card-title text-on-surface line-clamp-2">Nhà phố 3 tầng hẻm xe hơi, gần chợ và trường học</div>
+<div class="flex items-center justify-between mt-1.5">
+<span class="text-table-text font-table-text font-semibold text-primary">7,8 tỷ</span>
+<span class="text-secondary-text font-secondary-text text-secondary">Q. Bình Thạnh</span>
+</div>
+<div class="mt-1.5 flex items-center justify-between">
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant">chờ 2 giờ</span>
+<span class="text-label-sm font-label-sm text-secondary">NT-08421</span>
+</div>
+</div>
+</button>
+<button class="queue-item w-full text-left p-space-md hover:bg-surface-container-low/50 flex gap-3 transition-colors duration-150" type="button">
+<img class="w-16 h-16 rounded-xl object-cover shrink-0 border border-outline-variant" data-alt="Bright minimalist living room interior of a contemporary Vietnamese apartment with large windows, natural light, oak wood flooring, and neutral sofa, no people, architectural photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEjUfomrVPTYV9VtxECyjxnwb2j0LLi63btdcVhAAvowxrsoo8UwBsbEwNAnGXWkIqaHd4Ay15CJw7tWtYHYIy6M9bXQJZx_S9uDql8-prB9pbhRn_XgZi5otmtSb0hcqgOlYcNx5gzxapccpyPwnNBa3JSNoHyYXOEYfTF8ga-1LfjtYkYRkzouAGJwRKqyBq4xkigi40o0S4_4Zqv0PYVzYWeMSjtLTFO5191X0DLmp66GJi-MRV-F-QiFWN2A"/>
+<div class="flex-1 min-w-0">
+<div class="text-card-title font-card-title text-on-surface line-clamp-2">Căn hộ 2PN ban công thoáng mát, nội thất cơ bản</div>
+<div class="flex items-center justify-between mt-1.5">
+<span class="text-table-text font-table-text font-semibold text-on-surface">3,45 tỷ</span>
+<span class="text-secondary-text font-secondary-text text-secondary">TP. Thủ Đức</span>
+</div>
+<div class="mt-1.5 flex items-center justify-between">
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant">chờ 3 giờ</span>
+<span class="text-label-sm font-label-sm text-secondary">NT-08419</span>
+</div>
+</div>
+</button>
+<button class="queue-item w-full text-left p-space-md hover:bg-surface-container-low/50 flex gap-3 transition-colors duration-150" type="button">
+<img class="w-16 h-16 rounded-xl object-cover shrink-0 border border-outline-variant" data-alt="Modern Vietnamese shophouse facade with clean glass storefront and warm concrete upper levels on a wide urban street, clear morning light, architectural photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBC9cJM_SsCtBh2bHTSGbJg2LkYfjBhKk1xEVWMBBGTy0eeKfOXLcQxGihf6ZE1IIT61l6XwYzGfDeB-e3FIzHhCIHAucRKcn3oPX5_eNVSzgCz60P9znpDsZ7lv_xPYDlt9PbtE6RHxiuygKl24CniELUG0f6N9A8KeT_9RAfkJW3vIJBmunFvKEOl84X-bBGiqnwAVHqdHLUODs1CJNxn4PezsK6MbartWzLCRu0BcEJ_VqGPxbrijuTwlcy8LA"/>
+<div class="flex-1 min-w-0">
+<div class="text-card-title font-card-title text-on-surface line-clamp-2">Nhà mặt tiền đường 12m tiện kinh doanh đa ngành</div>
+<div class="flex items-center justify-between mt-1.5">
+<span class="text-table-text font-table-text font-semibold text-on-surface">14,2 tỷ</span>
+<span class="text-secondary-text font-secondary-text text-secondary">Q. Tân Bình</span>
+</div>
+<div class="mt-1.5 flex items-center justify-between">
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant">chờ 4 giờ</span>
+<span class="text-label-sm font-label-sm text-secondary">NT-08415</span>
+</div>
+</div>
+</button>
+<button class="queue-item w-full text-left p-space-md hover:bg-surface-container-low/50 flex gap-3 transition-colors duration-150" type="button">
+<img class="w-16 h-16 rounded-xl object-cover shrink-0 border border-outline-variant" data-alt="Clean minimalist bedroom interior with white linens, wooden bedside table, and soft daylight filtering through sheer curtains, architectural real estate photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFxJ2Du6i-wUU1Rfy8smBf6oUTvdPjT4i9JacLF6fP3hP_vyad7YtnX6Tj4xHlveCosocesYptRMekghTbFyiO5KqdbJPFlgZXERFMXkx5n0m0ytxg4Rikb-y_0MJxyj3_vXQys6pBNo0ia57HZqK6kCXtvA6YPXKDkhoXTlYOj164wcUrSKI2FDY0HJBfy5zLNg7ZM3cO6Zq1arEytQBcxNLbdSE_MZvjpd3ymamMQwZxfmoW4LvDiwB5HuqbJw"/>
+<div class="flex-1 min-w-0">
+<div class="text-card-title font-card-title text-on-surface line-clamp-2">Biệt thự mini sân vườn, khu dân cư yên tĩnh</div>
+<div class="flex items-center justify-between mt-1.5">
+<span class="text-table-text font-table-text font-semibold text-on-surface">11,5 tỷ</span>
+<span class="text-secondary-text font-secondary-text text-secondary">Q. 7</span>
+</div>
+<div class="mt-1.5 flex items-center justify-between">
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant">chờ 5 giờ</span>
+<span class="text-label-sm font-label-sm text-secondary">NT-08412</span>
+</div>
+</div>
+</button>
+<button class="queue-item w-full text-left p-space-md hover:bg-surface-container-low/50 flex gap-3 transition-colors duration-150" type="button">
+<img class="w-16 h-16 rounded-xl object-cover shrink-0 border border-outline-variant" data-alt="Modern kitchen and dining area with stone countertop, matte white cabinetry, and warm pendant lighting in a Vietnamese townhouse, architectural photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCENKDwevdq7v4IiXdlYbzk2Ua0X4bOehdRza-7qYe-GwVySwiX0itbZzF-8pV-ve3A-voDr1ejzfxPGfchqJfnvemGo0lmytfSfPB64CD9rcP_A3THxXmRLqr2_LLhhOv9MzrSnk8LYkFl0uK7RrKTMAZ6spcReAYIBxXtiedRKWp1sSLv9B9lfw-BtylBOfdMpyNpbaM3oKgjnZj_bhu95qSuskj6GkntT4HsJhinGRa1JHg-X41SHzHpEHZd5g"/>
+<div class="flex-1 min-w-0">
+<div class="text-card-title font-card-title text-on-surface line-clamp-2">Nhà 1 trệt 2 lầu mới xây, sổ hồng riêng hoàn công</div>
+<div class="flex items-center justify-between mt-1.5">
+<span class="text-table-text font-table-text font-semibold text-on-surface">5,6 tỷ</span>
+<span class="text-secondary-text font-secondary-text text-secondary">Q. Gò Vấp</span>
+</div>
+<div class="mt-1.5 flex items-center justify-between">
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant">chờ 6 giờ</span>
+<span class="text-label-sm font-label-sm text-secondary">NT-08408</span>
+</div>
+</div>
+</button>
+<button class="queue-item w-full text-left p-space-md hover:bg-surface-container-low/50 flex gap-3 transition-colors duration-150" type="button">
+<img class="w-16 h-16 rounded-xl object-cover shrink-0 border border-outline-variant" data-alt="Empty residential land plot with clean concrete boundary walls along a paved suburban street in Vietnam, clear blue sky, architectural real estate photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWn1o8C75M01RdKCXoONJSRltEAv-MH3vlG2uJg30FsDS3RrdHeSUyyira2z6gN2IbBq_oWNhzjLXwz58sKfyViRrECqXgu4RbNTQJHBrepnj4ZddBbYgP0euiKKJnuhgvAEjoq_Kcun7K98CBIKAsMjrJCjm-ffw8nVgK3D7gks8CvuNv7KVHbfApN6LCg0Iz4cdl6dFHODAZY_Px7S8-c2HRQmyh8oqWIjU8h3Z8Rq9P16rfetrfqDSTujAonw"/>
+<div class="flex-1 min-w-0">
+<div class="text-card-title font-card-title text-on-surface line-clamp-2">Đất thổ cư 100%, đường nhựa 8m thông thoáng</div>
+<div class="flex items-center justify-between mt-1.5">
+<span class="text-table-text font-table-text font-semibold text-on-surface">4,1 tỷ</span>
+<span class="text-secondary-text font-secondary-text text-secondary">H. Bình Chánh</span>
+</div>
+<div class="mt-1.5 flex items-center justify-between">
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant">chờ 7 giờ</span>
+<span class="text-label-sm font-label-sm text-secondary">NT-08403</span>
+</div>
+</div>
+</button>
+</div>
+</section>
+<section class="flex-1 flex flex-col h-full bg-surface-container-lowest">
+<div class="flex-1 overflow-y-auto px-space-xl py-space-lg">
+<div class="max-w-4xl mx-auto flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="text-secondary-text font-secondary-text text-secondary">Mã tin: <strong class="text-on-surface font-medium">NT-2025-08421</strong></span>
+<span class="text-label-sm font-label-sm px-2.5 py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant">Chờ duyệt</span>
+</div>
+<span class="text-secondary-text font-secondary-text text-secondary">Người đăng: Trần Quốc Bảo · 0908 412 889</span>
+</div>
+<div class="grid grid-cols-12 gap-3 h-[280px]">
+<div class="col-span-7 h-full">
+<img class="w-full h-full object-cover rounded-xl border border-outline-variant" data-alt="Exterior front facade of a modern three-story Vietnamese townhouse with clean white stucco, dark metal window frames, and a small balcony, located on a clean paved residential alley in daylight, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjt2pxGApG-NzKRgKcRsMHNWaagzq54YHEUDWi8IP8PRy7XFzXAAUJPDBAgSTPS7UdjnmmgdpalXqiTWPUWLDyziP8w7npDqefmRJfnnMgZqs9CIhL7vqW2pvjM0Suxnbaj-1VtQjzDfqxy5lqxVfFJgzJCB3dN-9-qU43uxRhjiBrRmTQdC4DE4Mu3KR5sM65tz5FM77j03n_2ne7Z8Sm-kURrDlGl43LlD17LEm4EW3n_FPVOK-Et9QtMxlO3w"/>
+</div>
+<div class="col-span-5 grid grid-rows-2 gap-3 h-full">
+<img class="w-full h-full object-cover rounded-xl border border-outline-variant" data-alt="Spacious minimalist living room inside a Vietnamese townhouse with polished tile floors, neutral sofa, and natural light from front glass doors, no people, architectural photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhje8uFFhiroAfVYuUw1fwG16sMZx70-n49zDWN5OPwFZq5d0RhAIzSXLe_gzkyfJmL3wX6Dau8fSqy2nc1jbuxhWSxdNWPs5mVUVCKEDVPInU-8utzFKAHVRsPrMlzC6S9U4bwKUUvvr4rD9LTiGXahSyo29JBz5mL7ukWM9irxjiRuAY2TJTttXSgtNxzYxRfb15CdKXZXo7vt4LE3gsxk7oJ4wAXqSPs2siU7eNU0cio2qjyC2djLAi51_anQ"/>
+<div class="grid grid-cols-2 gap-3 h-full">
+<img class="w-full h-full object-cover rounded-xl border border-outline-variant" data-alt="Clean modern kitchen with white upper cabinets, dark granite countertop, and stainless steel sink in a newly built Vietnamese home, no people, architectural photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsr8Y3L-KFRtoxYMpHFd8DHal8os5Hp85NachXk40DyFCnWu-YhXh_0MDDYkT6WePGsaRspiCzDYZlWsXfMFz5ZeJJW7aAT4EZevyIjrBv291DN685Jx7LQfIU9YXxav0R5POeyBjwMP0KwrA0D3HJy2_rYzmqLX3tEc133pwbHTkC5Qgm-bRdTLv5dHYw6Hd_KqfgKPtzj1B3AHg9u2jQ8nwTcK_jXRwTasjo1qGzNvYnCrXuHD5jOj1DFER1-g"/>
+<img class="w-full h-full object-cover rounded-xl border border-outline-variant" data-alt="Bright upstairs bedroom with warm wooden floor, large window, and minimalist white walls in a Vietnamese townhouse, no people, architectural photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAphJEQYrhum7LyziSCz3ruPPDrOQB4X-ern3_ELmEt-QWyuYq55UlLoQRtIwduVtzD6QCL8ZkhHwAGXGPoskU0Qw60_sqmENuWTAJl9KsHkLocqlznVbfz_kNqpe0wxcnALTO09OqqqcunvvPdH9P4CoDQTg88cYjZ_oOXF9-4uk-xezbKSOP473xtJFu4ysT2TnMfeU1fTBJcpoZROSDX2rNcoLOyoyZFusi_BaCaxKXguWim7JEbkfTTAS6FSQ"/>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<h1 class="text-page-title font-page-title text-on-surface">Nhà phố 3 tầng hẻm xe hơi, gần chợ và trường học</h1>
+<div class="flex items-baseline gap-4">
+<span class="text-page-title font-page-title text-primary">7,8 tỷ</span>
+<span class="text-secondary-text font-secondary-text text-secondary">~ 121,8 triệu/m² · Phường 12, Quận Bình Thạnh, TP. HCM</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-lg py-space-md border-y border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">square_foot</span>
+<span class="text-body font-body text-on-surface font-medium">64 m²</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">bed</span>
+<span class="text-body font-body text-on-surface font-medium">4 PN</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">bathtub</span>
+<span class="text-body font-body text-on-surface font-medium">3 WC</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">explore</span>
+<span class="text-body font-body text-on-surface font-medium">Hướng Nam</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">description</span>
+<span class="text-body font-body text-on-surface font-medium">Sổ hồng</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<h2 class="text-section-title font-section-title text-on-surface">Mô tả chi tiết</h2>
+<p class="text-body font-body text-on-surface leading-relaxed">
+                  Nhà xây dựng kiên cố 1 trệt 2 lầu sân thượng, diện tích công nhận đủ 64 m² (4m x 16m), không vướng quy hoạch hay lộ giới. Hẻm trước nhà rộng 5,5m trải nhựa sạch sẽ, xe hơi 7 chỗ vào tận nhà, cách mặt tiền đường Phan Văn Trị chỉ 60m.
+                </p>
+<p class="text-body font-body text-on-surface leading-relaxed">
+                  Bán kính 300m đầy đủ tiện ích: chợ Bà Chiểu, trường tiểu học và THCS, siêu thị và trạm y tế phường. Khu dân cư an ninh, yên tĩnh, phù hợp gia đình ở lâu dài hoặc kết hợp làm văn phòng công ty. Sổ hồng riêng chính chủ, hỗ trợ công chứng sang tên ngay.
+                </p>
+</div>
+<div class="rounded-xl border border-outline-variant p-space-lg bg-surface-container-lowest">
+<div class="flex items-center justify-between mb-space-md">
+<h2 class="text-section-title font-section-title text-on-surface">Kiểm tra trước khi duyệt</h2>
+<span class="text-secondary-text font-secondary-text text-secondary" id="checklistProgress">3/5 đạt</span>
+</div>
+<div class="divide-y divide-outline-variant">
+<label class="flex items-center gap-3 py-3 cursor-pointer">
+<input checked="" class="checklist-cb w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="text-body font-body text-on-surface">Ảnh rõ mặt tiền</span>
+</label>
+<label class="flex items-center gap-3 py-3 cursor-pointer">
+<input checked="" class="checklist-cb w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="text-body font-body text-on-surface">Giá hợp lý so với tin cùng khu</span>
+</label>
+<label class="flex items-center gap-3 py-3 cursor-pointer">
+<input checked="" class="checklist-cb w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="text-body font-body text-on-surface">Địa chỉ đủ phường quận</span>
+</label>
+<label class="flex items-center gap-3 py-3 cursor-pointer">
+<input class="checklist-cb w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="text-body font-body text-on-surface">Pháp lý đã ghi</span>
+</label>
+<label class="flex items-center gap-3 py-3 cursor-pointer">
+<input class="checklist-cb w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="text-body font-body text-on-surface">Không trùng tin khác</span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<div class="border-t border-outline-variant bg-surface-container-lowest px-space-xl py-space-md flex items-center justify-between shrink-0">
+<div class="text-secondary-text font-secondary-text text-secondary">
+              Phím tắt: <span class="font-medium text-on-surface">D</span> Duyệt · <span class="font-medium text-on-surface">S</span> Sửa · <span class="font-medium text-on-surface">T</span> Từ chối
+            </div>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 rounded-lg text-button-text font-button-text text-primary hover:bg-primary-fixed/40 transition-colors duration-150 flex items-center gap-2" onclick="handleAction('Từ chối')" type="button">
+<span>Từ chối</span>
+<kbd class="text-label-sm font-label-sm px-1.5 py-0.5 rounded border border-outline-variant text-secondary">T</kbd>
+</button>
+<button class="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-button-text font-button-text text-on-surface hover:bg-surface-container-low transition-colors duration-150 flex items-center gap-2" onclick="handleAction('Yêu cầu sửa')" type="button">
+<span>Yêu cầu sửa</span>
+<kbd class="text-label-sm font-label-sm px-1.5 py-0.5 rounded border border-outline-variant text-secondary">S</kbd>
+</button>
+<button class="px-5 py-2 rounded-lg bg-primary-container hover:bg-primary text-button-text font-button-text text-on-primary-container transition-colors duration-150 flex items-center gap-2" onclick="handleAction('Duyệt tin')" type="button">
+<span>Duyệt tin</span>
+<kbd class="text-label-sm font-label-sm px-1.5 py-0.5 rounded border border-on-primary-container/30 text-on-primary-container">D</kbd>
+</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<div class="fixed bottom-20 right-8 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-lg text-table-text font-table-text hidden z-50" id="toast"></div>
+<script>
+    const checkboxes = document.querySelectorAll('.checklist-cb');
+    const progressEl = document.getElementById('checklistProgress');
+    function updateProgress() {
+      const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+      progressEl.textContent = `${checked}/${checkboxes.length} đạt`;
+    }
+    checkboxes.forEach(cb => cb.addEventListener('change', updateProgress));
+
+    const queueItems = document.querySelectorAll('.queue-item');
+    queueItems.forEach(item => {
+      item.addEventListener('click', () => {
+        queueItems.forEach(el => {
+          el.classList.remove('bg-primary-fixed/40', 'border-l-2', 'border-primary-container');
+          el.classList.add('hover:bg-surface-container-low/50');
+        });
+        item.classList.add('bg-primary-fixed/40', 'border-l-2', 'border-primary-container');
+        item.classList.remove('hover:bg-surface-container-low/50');
+      });
+    });
+
+    function handleAction(actionName) {
+      const toast = document.getElementById('toast');
+      toast.textContent = `Đã thực hiện: ${actionName} (NT-2025-08421)`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      const key = e.key.toLowerCase();
+      if (key === 'd') handleAction('Duyệt tin');
+      if (key === 's') handleAction('Yêu cầu sửa');
+      if (key === 't') handleAction('Từ chối');
+    });
+  </script>
+</body></html>

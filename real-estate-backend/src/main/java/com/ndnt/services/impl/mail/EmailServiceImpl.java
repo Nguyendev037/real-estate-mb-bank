@@ -17,6 +17,11 @@ public class EmailServiceImpl implements EmailService {
     private final EmailTemplate template;
 
     @Override
+    public boolean isAvailable() {
+        return mail.isConfigured();
+    }
+
+    @Override
     public void sendOtpEmail(String toEmail, String otp, String recipientName) {
         String greeting = recipientName == null || recipientName.isBlank()
                 ? "Xin chào," : "Chào " + recipientName.trim() + ",";

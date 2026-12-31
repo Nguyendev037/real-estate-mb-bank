@@ -7,11 +7,12 @@ interface Props {
   propertyId: number;
   partnerId: number;
   partnerName?: string;
+  partnerAvatar?: string;
   propertyTitle: string;
   disabled?: boolean;
 }
 
-export function PropertyChat({ propertyId, partnerId, partnerName, propertyTitle, disabled }: Props) {
+export function PropertyChat({ propertyId, partnerId, partnerName, partnerAvatar, propertyTitle, disabled }: Props) {
   const [open, setOpen] = useState(false);
   const dialogId = useId();
   const dialog = useRef<HTMLDivElement>(null);
@@ -64,6 +65,7 @@ export function PropertyChat({ propertyId, partnerId, partnerName, propertyTitle
             propertyId={propertyId}
             partnerId={partnerId}
             partnerName={partnerName}
+            partnerAvatar={partnerAvatar}
             propertyTitle={propertyTitle}
             active={open}
             onClose={close}

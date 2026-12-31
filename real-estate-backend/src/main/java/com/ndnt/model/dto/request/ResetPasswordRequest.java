@@ -1,5 +1,6 @@
 package com.ndnt.model.dto.request;
 
+import com.ndnt.model.dto.validation.PasswordLength;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -20,6 +21,7 @@ public class ResetPasswordRequest {
 
     @NotBlank(message = "Vui lòng nhập mật khẩu mới")
     @Size(min = 6, message = "Mật khẩu mới phải có ít nhất 6 ký tự")
+    @PasswordLength
     private String newPassword;
 
     private String email;

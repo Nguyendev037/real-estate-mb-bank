@@ -11,11 +11,11 @@ import { MAX_COMPARE, parseCompareIds, useCompare } from "../../features/compare
 import { propertyApi } from "../../services/api/property/propertyApi";
 import { getPropertyImages } from "../../services/images/propertyImages";
 import type { Property } from "../../types";
-import { formatArea, formatMoney, formatPlace } from "../../utils/format";
+import { formatArea, formatMoney, formatPlace, formatPrice } from "../../utils/format";
 
 const ROWS: [string, (property: Property) => string | number | undefined][] = [
   ["Mua hay thuê", (property) => (property.typeId === 2 ? "Cho thuê" : "Mua bán")],
-  ["Giá", (property) => formatMoney(property.price)],
+  ["Giá", formatPrice],
   ["Giá mỗi m²", (property) => property.typeId === 2 ? "Không tính cho tin thuê"
     : property.price && property.area ? formatMoney(Math.round(property.price / property.area)) : undefined],
   ["Diện tích", (property) => formatArea(property.area)],
@@ -74,7 +74,7 @@ export function ComparePage() {
                     <td />
                     {current.items.map((property) => (
                       <th scope="col" key={property.id}>
-                        <PropertyImage src={getPropertyImages(property)[0]} alt="" loading="eager" />
+                        <PropertyImage src={getPropertyImages(property)[0]} art={property} alt="" loading="eager" />
                         <Link to={`/properties/${property.id}`}>{property.title}</Link>
                         {ids.length > 1 && <Link className="icon-button" to={without(property.id)} aria-label={`Bỏ ${property.title} khỏi bảng`}><X aria-hidden="true" /></Link>}
                       </th>

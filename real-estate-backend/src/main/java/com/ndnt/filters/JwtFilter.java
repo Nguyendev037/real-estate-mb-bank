@@ -1,5 +1,6 @@
 package com.ndnt.filters;
 
+import com.ndnt.repositories.UserRepository;
 import com.ndnt.utils.JwtUtils;
 import com.nimbusds.jwt.JWTClaimsSet;
 import jakarta.servlet.*;
@@ -18,6 +19,8 @@ import java.util.Collections;
 public class JwtFilter implements Filter {
     @Autowired
     private JwtUtils jwtUtils;
+    @Autowired
+    private UserRepository userRepository;
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
@@ -28,34 +31,36 @@ public class JwtFilter implements Filter {
             if (header == null || !header.startsWith("Bearer ")) {
                 ((HttpServletResponse) response).sendError(HttpServletResponse.SC_UNAUTHORIZED, "Missing or invalid Authorization header.");
                 return;
-            } else {
-                String token = header.substring(7);
-                try {
-                    JWTClaimsSet claims = jwtUtils.validateTokenAndGetClaims(token);
-
-                    if (claims != null) {
-                        String username = claims.getSubject();
-                        String role = (String) claims.getClaim("role");
-
-                        httpRequest.setAttribute("username", username);
-
-                        SimpleGrantedAuthority authority = new SimpleGrantedAuthority(role);
-                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                                username,
-                                null,
-                                Collections.singletonList(authority)
-                        );
-
-                        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-                        chain.doFilter(request, response);
-                        return;
-                    }
-                } catch (Exception e) {
-                    System.err.println("Lỗi xác thực JWT: " + e.getMessage());
-                }
             }
-            ((HttpServletResponse) response).sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token không hợp lệ hoặc hết hạn");
+            String token = header.substring(7);
+            JWTClaimsSet claims = null;
+            try {
+                claims = jwtUtils.validateTokenAndGetClaims(token);
+            } catch (Exception e) {
+                System.err.println("Lỗi xác thực JWT: " + e.getMessage());
+            }
+            if (claims == null) {
+                ((HttpServletResponse) response).sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token không hợp lệ hoặc hết hạn");
+                return;
+            }
+            String username = claims.getSubject();
+            // Token sống 24 giờ, nên vai trò và trạng thái khóa phải hỏi lại cơ sở dữ liệu.
+            String role = username == null ? null : userRepository.findActiveRole(username).orElse(null);
+            if (role == null) {
+                ((HttpServletResponse) response).sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token không hợp lệ hoặc hết hạn");
+                return;
+            }
+            httpRequest.setAttribute("username", username);
+
+            SimpleGrantedAuthority authority = new SimpleGrantedAuthority(role);
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                    username,
+                    null,
+                    Collections.singletonList(authority)
+            );
+
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            chain.doFilter(request, response);
             return;
         }
 

@@ -1,3 +1,4 @@
+import { Avatar } from "../../components/ui/Avatar";
 import { SkeletonRows } from "../../components/ui/Skeleton";
 import { useEffect, useRef } from "react";
 import { CircleAlert, MessageCircle } from "lucide-react";
@@ -73,7 +74,7 @@ export function ChatNotifications() {
                     to={chatHref(seller, c.propertyId, c.partnerId)}
                     onClick={() => menu.current?.removeAttribute("open")}
                   >
-                    <MessageCircle size={18} aria-hidden="true" />
+                    <Avatar src={c.partnerAvatar} name={c.partnerFullname} size={36} />
                     <span>
                       <strong>{c.partnerFullname}</strong>
                       <span>{c.propertyTitle}</span>

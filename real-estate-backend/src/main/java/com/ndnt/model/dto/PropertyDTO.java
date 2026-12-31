@@ -1,6 +1,7 @@
 package com.ndnt.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -21,7 +22,9 @@ public class PropertyDTO extends BaseDTO {
     private Long reviewVersion;
     private Integer userId;
     private String userFullname;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String userEmail;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String userPhone;
     @NotNull(message = "Vui lòng chọn loại hình giao dịch.")
     @Positive(message = "Lựa chọn loại hình giao dịch không hợp lệ. Vui lòng chọn lại.")
@@ -77,5 +80,6 @@ public class PropertyDTO extends BaseDTO {
     private List<String> images;
     @JsonIgnore
     private List<MultipartFile> files = new ArrayList<>();
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private List<Integer> assignmentIds = new ArrayList<>();
 }

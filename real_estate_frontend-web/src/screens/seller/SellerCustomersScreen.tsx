@@ -1,3 +1,4 @@
+import { Avatar } from "../../components/ui/Avatar";
 import { Dialog } from "../../components/ui/Dialog";
 import { Pagination } from "../../components/ui/Pagination";
 import { StatusBadge } from "../../components/ui/StatusBadge";
@@ -213,6 +214,7 @@ export function SellerCustomers() {
                         aria-controls={isSelected ? "customer-detail" : undefined}
                         onClick={() => setSelected(isSelected ? null : { customer, query: query.toString() })}
                       >
+                        <Avatar src={customer.customerAvatar} name={customer.customerFullname || customer.customerUsername} size={36} />
                         {customer.customerFullname || customer.customerUsername}
                       </button>
                       <StatusBadge tone={customer.status === 1 ? "warn" : "neutral"}>

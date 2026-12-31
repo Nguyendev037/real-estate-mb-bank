@@ -28,6 +28,7 @@ const auth = () => import("./screens/auth/AuthScreen");
 const support = () => import("./screens/support/SupportScreens");
 const post = () => import("./screens/seller/PostPropertyScreen");
 const detail = () => import("./screens/properties/PropertyDetailScreen");
+const adminForm = () => import("./screens/admin/AdminPropertyFormScreen");
 const messages = () => import("./screens/messages/MessagesScreen");
 
 const router = createBrowserRouter(createRoutesFromElements(
@@ -36,6 +37,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route index element={<HomePage />} />
       <Route path="properties" lazy={async () => ({ Component: (await import("./screens/properties/PropertiesScreen")).PropertiesPage })} />
       <Route path="compare" lazy={async () => ({ Component: (await import("./screens/properties/CompareScreen")).ComparePage })} />
+      <Route path="gioi-thieu" lazy={async () => ({ Component: (await import("./screens/landing/LandingScreen")).LandingPage })} />
       <Route path="faq" lazy={async () => ({ Component: (await support()).FAQPage })} />
       <Route path="terms" lazy={async () => ({ Component: (await support()).TermsPage })} />
       <Route path="privacy" lazy={async () => ({ Component: (await support()).PrivacyPage })} />
@@ -62,6 +64,21 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route path="properties/:id" lazy={async () => { const { PropertyDetailPage } = await detail(); return { element: <PropertyDetailPage owned /> }; }} />
         <Route path="customers" lazy={async () => ({ Component: (await import("./screens/seller/SellerCustomersScreen")).SellerCustomers })} />
         <Route path="messages" lazy={async () => { const { MessagesPage } = await messages(); return { element: <MessagesPage seller /> }; }} />
+      </Route>
+    </Route>
+
+    <Route element={<ProtectedRoute><Outlet /></ProtectedRoute>}>
+      <Route path="admin" lazy={async () => ({ Component: (await import("./layouts/AdminLayout")).AdminLayout })}>
+        <Route index lazy={async () => ({ Component: (await import("./screens/admin/AdminOverviewScreen")).AdminOverviewScreen })} />
+        <Route path="review" lazy={async () => ({ Component: (await import("./screens/admin/AdminReviewScreen")).AdminReviewScreen })} />
+        <Route path="properties" lazy={async () => ({ Component: (await import("./screens/admin/AdminPropertiesScreen")).AdminPropertiesScreen })} />
+        <Route path="properties/new" lazy={async () => ({ Component: (await adminForm()).AdminPropertyFormScreen })} />
+        <Route path="properties/:id/edit" lazy={async () => ({ Component: (await adminForm()).AdminPropertyFormScreen })} />
+        <Route path="interactions" lazy={async () => ({ Component: (await import("./screens/admin/AdminInteractionsScreen")).AdminInteractionsScreen })} />
+        <Route path="staff" lazy={async () => ({ Component: (await import("./screens/admin/AdminStaffScreen")).AdminStaffScreen })} />
+        <Route path="schedule" lazy={async () => ({ Component: (await import("./screens/admin/AdminScheduleScreen")).AdminScheduleScreen })} />
+        <Route path="users" lazy={async () => ({ Component: (await import("./screens/admin/AdminUsersScreen")).AdminUsersScreen })} />
+        <Route path="catalogs/:kind" lazy={async () => ({ Component: (await import("./screens/admin/AdminCatalogScreen")).AdminCatalogScreen })} />
       </Route>
     </Route>
 

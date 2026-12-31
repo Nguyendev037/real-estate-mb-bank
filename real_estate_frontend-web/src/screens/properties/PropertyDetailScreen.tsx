@@ -1,8 +1,10 @@
+import { Avatar } from "../../components/ui/Avatar";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ArrowUp, Building2, ChevronLeft, CircleAlert, Phone, Share2 } from "lucide-react";
 import { useParams } from "react-router-dom";
 import { Link } from "../../components/ui/Navigation";
+import { Price } from "../../components/property/Price";
 import { PropertyRow } from "../../components/property/PropertyCard";
 import { PropertyGallery } from "../../components/property/PropertyGallery";
 import { SaveButton } from "../../components/property/SaveButton";
@@ -11,11 +13,13 @@ import { State } from "../../components/ui/State";
 import { toast } from "../../components/ui/toast";
 import { AppointmentForm } from "../../entities/appointment/AppointmentForm";
 import { useCatalog } from "../../entities/need/useCatalog";
+import { recentStore } from "../../entities/property/recentStore";
 import { useAssistant } from "../../features/assistant/context";
 import { CompareToggle } from "../../features/compare/CompareToggle";
 import { useChat } from "../../features/live-chat/context";
 import { PropertyChat } from "../../features/live-chat/PropertyChat";
 import { LoanEstimate } from "../../features/search/LoanEstimate";
+import { MoveInEstimate } from "../../features/search/MoveInEstimate";
 import { NeedMatch } from "../../features/search/NeedMatch";
 import { ListingReviewCard } from "../../features/seller-tools/ListingReviewCard";
 import { usePropertyDetail } from "../../hooks/usePropertyDetail";
@@ -30,6 +34,8 @@ export function PropertyDetailPage({ owned = false }: { owned?: boolean }) {
   const { id = "" } = useParams();
   const { property, failed, missing, retry } = usePropertyDetail(id, owned);
   const backTo = owned ? "/seller/properties" : "/properties";
+  const viewed = !owned && !failed ? property?.id : undefined;
+  useEffect(() => { if (viewed) recentStore.add(viewed); }, [viewed]);
 
   if (!property) {
     return (
@@ -102,7 +108,7 @@ function Summary({ property, owned }: { property: Property; owned: boolean }) {
     <header className="detail-summary">
       <h1>{property.title}</h1>
       <p className="detail-location">{formatPlace(property) || property.city || "Địa chỉ đang cập nhật"}</p>
-      <p className="detail-price"><strong>{formatMoney(property.price)}</strong>{area && <span>{area}</span>}</p>
+      <p className="detail-price"><strong><Price property={property} /></strong>{area && <span>{area}</span>}</p>
       {unitPrice && <p className="detail-unit">Khoảng {formatMoney(Math.round(unitPrice))} mỗi m², lấy giá chia cho diện tích trên tin.</p>}
       <div className="detail-actions">
         <span className="chip is-static">{owned ? property.typeName || type : type}</span>
@@ -171,7 +177,7 @@ function BuyerSections({ property }: { property: Property }) {
         </ul>
         <p className="detail-note">AI chỉ biết những gì ghi trên tin và có thể trả lời sai.</p>
       </section>
-      {property.typeId !== 2 && <LoanEstimate />}
+      {property.typeId !== 2 ? <LoanEstimate /> : property.price ? <MoveInEstimate rent={property.price} /> : null}
     </>
   );
 }
@@ -198,15 +204,20 @@ function Contact({ property }: { property: Property }) {
   return (
     <>
       <aside className="contact-card" ref={card} aria-labelledby="contact-title">
-        <h2 id="contact-title">{own ? "Đây là tin của bạn" : property.userFullname || "Người đăng tin"}</h2>
+        <div className="contact-person">
+          {!own && <Avatar src={property.userAvatar} name={property.userFullname} size={48} />}
+          <div>
+            <h2 id="contact-title">{own ? "Đây là tin của bạn" : property.userFullname || "Người đăng tin"}</h2>
+            {!own && <p>Người đăng tin này</p>}
+          </div>
+        </div>
         {own ? (
           <><p>Xem ai đang quan tâm và trả lời họ.</p><Link className="button button-primary full" to="/seller/customers">Xem khách quan tâm</Link></>
         ) : (
           <>
-            <p>Người đăng tin này</p>
             {property.userId ? (
               <PropertyChat key={`${property.id}:${property.userId}`} propertyId={property.id} partnerId={property.userId}
-                partnerName={property.userFullname} propertyTitle={property.title} disabled={!chat.profile} />
+                partnerName={property.userFullname} partnerAvatar={property.userAvatar} propertyTitle={property.title} disabled={!chat.profile} />
             ) : <p>Chưa mở được tin nhắn với người đăng này.</p>}
             {property.userPhone && <a className="button button-secondary full" href={`tel:${property.userPhone}`}><Phone aria-hidden="true" /> Gọi {property.userPhone}</a>}
             {property.userId && chat.profile && (
@@ -218,7 +229,7 @@ function Contact({ property }: { property: Property }) {
       </aside>
       {!own && (
         <div className="detail-bar" hidden={cardVisible}>
-          <strong>{formatMoney(property.price)}</strong>
+          <strong><Price property={property} /></strong>
           {property.userPhone && <a className="button button-secondary" href={`tel:${property.userPhone}`} aria-label={`Gọi ${property.userPhone}`}><Phone aria-hidden="true" /> Gọi</a>}
           {property.userId && <button type="button" className="button button-primary" onClick={openChat}>Nhắn tin</button>}
         </div>

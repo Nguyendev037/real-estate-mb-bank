@@ -1,4 +1,4 @@
-# Nhà Thật — React frontend
+# Nhà Thật - React frontend
 
 Frontend web React + TypeScript cho hệ thống bất động sản Nhà Thật.
 
@@ -28,12 +28,36 @@ cd ..\real-estate-ai
 .\.venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Sau đó chạy web trong terminal khác và mở nút chat ở góc phải dưới:
+Sau đó chạy web trong terminal khác và mở trợ lý từ dải bên trái hoặc nút "Hỏi trợ lý AI":
 
 ```powershell
 cd ..\real_estate_frontend-web
 npm run dev
 ```
+
+## Xem bằng máy chủ mẫu
+
+Khi chưa có MySQL, Spring Boot và FastAPI, chạy hai terminal trong thư mục `real_estate_frontend-web/`:
+
+```powershell
+npm run mock
+```
+
+```powershell
+npm run dev
+```
+
+`npm run mock` chạy `dev/mock-api.mjs`, dựng API mẫu tại `http://localhost:8080/api` và AI mẫu tại `http://localhost:8000/api`. Đổi cổng bằng `MOCK_API_PORT` và `MOCK_AI_PORT` nếu cần. Phải tắt backend và AI thật nếu đang dùng cùng cổng. Dữ liệu mẫu chỉ nằm trong bộ nhớ, không được đóng gói vào bản build.
+
+Trên trang đăng nhập, nhập tên bất kỳ:
+
+- Tên bắt đầu bằng `admin` vào `/admin` với vai trò quản trị.
+- Tên bắt đầu bằng `nhanvien` vào vai trò nhân viên duyệt tin.
+- Tên khác là người dùng thường.
+
+Form vẫn yêu cầu mật khẩu khác rỗng; máy chủ mẫu không kiểm tra giá trị.
+
+`dev/mock-admin.mjs` chứa dữ liệu giả cho khu quản trị, dùng chung mảng tin với `dev/mock-api.mjs`. File thêm 5 tin chờ duyệt mẫu, tài khoản, liên hệ, ca trực và danh mục; xử lý các API `/secure/admin/*`; chặn nhân viên ở một số thao tác bằng mã 403. File chỉ nằm trong bộ nhớ khi chạy mẫu, không vào bản build.
 
 ## Phân trang tin đăng
 
@@ -69,9 +93,11 @@ src/
 ## Các route chính
 
 - `/`, `/properties`, `/properties/:id`: khám phá và xem bất động sản.
+- `/gioi-thieu`: trang giới thiệu.
 - `/login`, `/register`, `/forgot-password`: tài khoản.
 - `/saved`, `/account`, `/messages`: khu vực người dùng.
 - `/seller/overview`, `/seller/properties`, `/seller/post`, `/seller/customers`: khu vực người bán.
+- `/admin` và các trang con: khu quản trị cho quản trị viên và nhân viên.
 - `/faq`, `/terms`, `/privacy`: hỗ trợ và chính sách.
 
 ## Trạng thái tích hợp

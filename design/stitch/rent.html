@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nhà cho thuê — Nhà Thật</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#ffb4a3",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed": "#9ef5be",
+            "surface-dim": "#d6d9e8",
+            "outline": "#8f7068",
+            "surface-tint": "#b52600",
+            "on-background": "#171b26",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#2c303b",
+            "on-tertiary-fixed": "#002110",
+            "on-surface": "#171b26",
+            "surface-bright": "#faf9ff",
+            "secondary": "#5c5e66",
+            "inverse-on-surface": "#edf0ff",
+            "tertiary": "#00673d",
+            "on-tertiary-container": "#e5ffea",
+            "on-surface-variant": "#5b403a",
+            "secondary-fixed-dim": "#c5c6cf",
+            "surface-container-low": "#f1f3ff",
+            "on-error": "#ffffff",
+            "on-primary-container": "#fff7f5",
+            "surface": "#faf9ff",
+            "on-primary": "#ffffff",
+            "outline-variant": "#e4beb5",
+            "surface-variant": "#dfe2f0",
+            "background": "#faf9ff",
+            "tertiary-container": "#288153",
+            "error-container": "#ffdad6",
+            "primary-container": "#d43812",
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#dfe2f0",
+            "on-secondary-fixed": "#191b22",
+            "on-tertiary-fixed-variant": "#00522f",
+            "secondary-container": "#e2e2ec",
+            "on-primary-fixed": "#3d0600",
+            "on-primary-fixed-variant": "#8b1b00",
+            "surface-container-high": "#e5e8f6",
+            "on-tertiary": "#ffffff",
+            "primary": "#ad2400",
+            "inverse-primary": "#ffb4a3",
+            "on-secondary-fixed-variant": "#45464e",
+            "primary-fixed": "#ffdad2",
+            "tertiary-fixed-dim": "#82d8a3",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#e2e2ec",
+            "on-secondary-container": "#62646c",
+            "surface-container": "#eaedfc"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "page-title": [
+              "Hanken Grotesk"
+            ],
+            "table-text": [
+              "Hanken Grotesk"
+            ],
+            "section-title": [
+              "Hanken Grotesk"
+            ],
+            "card-title": [
+              "Hanken Grotesk"
+            ],
+            "secondary-text": [
+              "Hanken Grotesk"
+            ],
+            "body": [
+              "Hanken Grotesk"
+            ],
+            "label-sm": [
+              "Hanken Grotesk"
+            ]
+          },
+          "fontSize": {
+            "page-title": [
+              "26px",
+              {
+                "lineHeight": "34px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "table-text": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "section-title": [
+              "19px",
+              {
+                "lineHeight": "26px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "card-title": [
+              "15px",
+              {
+                "lineHeight": "22px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "500"
+              }
+            ],
+            "secondary-text": [
+              "13px",
+              {
+                "lineHeight": "18px",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "body": [
+              "15px",
+              {
+                "lineHeight": "22px",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "label-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0em",
+                "fontWeight": "500"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Hanken Grotesk', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased min-h-screen flex flex-col">
+<!-- Top Navigation Bar -->
+<header class="w-full border-b border-outline-variant bg-surface-container-lowest dark:bg-inverse-surface sticky top-0 z-30">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-7xl mx-auto">
+<div class="flex items-center gap-8">
+<a class="font-section-title text-section-title text-primary dark:text-inverse-primary tracking-tight flex items-center gap-2" href="#">
+<svg class="text-primary-container" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22">
+<path d="M3 10.5L12 3l9 7.5"></path>
+<path d="M5 9v11h14V9"></path>
+<path d="M9.5 20v-6h5v6"></path>
+</svg>
+<span>Nhà Thật</span>
+</a>
+<nav class="hidden md:flex items-center gap-6">
+<a class="border-b-2 border-primary dark:border-inverse-primary text-primary dark:text-inverse-primary font-card-title text-card-title pb-1 transition-colors duration-150" href="#">Thuê nhà</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-body text-body pb-1 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Mua bán</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-body text-body pb-1 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Dự án</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-body text-body pb-1 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Trợ lý AI</a>
+</nav>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-card-title text-card-title hover:bg-surface-container-low transition-colors duration-150" type="button">
+          Đăng nhập
+        </button>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-card-title text-card-title hover:bg-primary transition-colors duration-150" type="button">
+          Đăng tin
+        </button>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<div class="flex-1 flex w-full max-w-[1440px] mx-auto">
+<!-- Persistent AI Assistant Column (Left, 360px) -->
+<aside class="w-[360px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between sticky top-[57px] h-[calc(100vh-57px)]">
+<!-- Assistant Header -->
+<div class="px-5 py-4 border-b border-outline-variant flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed border border-outline-variant flex items-center justify-center shrink-0">
+<svg class="text-primary-container" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20">
+<path d="M3 11l9-7 9 7"></path>
+<path d="M5 10v10h14V10"></path>
+<path d="M10 20v-5h4v5"></path>
+</svg>
+</div>
+<div>
+<h2 class="font-card-title text-card-title text-on-surface">Trợ lý Nhà Thật</h2>
+<p class="font-secondary-text text-secondary-text text-secondary">Tìm kiếm &amp; đánh giá tin đăng</p>
+</div>
+</div>
+<!-- Conversation & Steps -->
+<div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+<!-- User Message -->
+<div class="flex justify-end">
+<div class="bg-primary-fixed text-on-surface font-body text-body px-3.5 py-2.5 rounded-xl max-w-[90%]">
+            Tìm căn hộ 2 phòng ngủ ở Quận 2 hoặc Bình Thạnh, giá dưới 18 triệu, có ban công.
+          </div>
+</div>
+<!-- Assistant Response -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 space-y-3">
+<p class="font-body text-body text-on-surface">
+            Tôi đã lọc 154 tin đăng phù hợp tại Quận 2 và Bình Thạnh trong mức giá dưới 18 triệu/tháng, ưu tiên căn hộ có ban công và đã xác thực chủ nhà.
+          </p>
+<!-- Step List -->
+<div class="pt-2 border-t border-outline-variant space-y-2">
+<div class="font-label-sm text-label-sm text-secondary">Đã làm 3 bước</div>
+<div class="flex items-center gap-2 font-secondary-text text-secondary-text text-on-surface">
+<span class="material-symbols-outlined text-tertiary text-[16px]" data-icon="check_circle">check_circle</span>
+<span>Lọc khu vực Quận 2 &amp; Bình Thạnh</span>
+</div>
+<div class="flex items-center gap-2 font-secondary-text text-secondary-text text-on-surface">
+<span class="material-symbols-outlined text-tertiary text-[16px]" data-icon="check_circle">check_circle</span>
+<span>Kiểm tra tiện ích ban công &amp; 2 PN</span>
+</div>
+<div class="flex items-center gap-2 font-secondary-text text-secondary-text text-on-surface">
+<span class="material-symbols-outlined text-tertiary text-[16px]" data-icon="check_circle">check_circle</span>
+<span>Đối chiếu giá dưới 18 triệu/tháng</span>
+</div>
+</div>
+</div>
+<!-- Compact Home Results inside Assistant -->
+<div class="space-y-2.5">
+<div class="font-label-sm text-label-sm text-secondary">Đề xuất nổi bật</div>
+<!-- Compact Card 1 -->
+<a class="flex gap-3 p-2.5 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-primary-fixed transition-colors duration-150" href="#">
+<img class="w-16 h-16 rounded-xl object-cover shrink-0" data-alt="Bright modern Vietnamese apartment living room in Thao Dien with natural daylight, clean white walls, warm oak flooring, minimalist sofa, and sliding glass doors opening to a green balcony. High-key light-mode architectural photography, crisp flat aesthetic, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD83BdaG6YHJl8OlJd3x0gWZspSRrqdbX3D0LUPwhU4s1y5NNZvifgaABG13gw_3GklTH2PXHOKx9iVSujlHte94KQ_CldFszcnPXiP7FJYTl3jLWAXZYDwxlAh_9D3ER8JZv3R62hGEzZidtoLK7BuRiPaPpowO_dO8Vd38H1yIKCnxExP9TvEDOPomldetkouNXkT1zIqs1uUdr331yYIu-5LrqlncA4b81kblVb8vHwhxpAr0sMc8Mcu_Iamrw"/>
+<div class="min-w-0 flex-1">
+<div class="font-card-title text-card-title text-on-surface truncate">Căn hộ 2PN Thảo Điền</div>
+<div class="font-table-text text-table-text text-on-surface font-medium">15,9 triệu/tháng</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-secondary">Quận 2</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[14px]" data-icon="verified">verified</span>
+                  Đã xác thực
+                </span>
+</div>
+</div>
+</a>
+<!-- Compact Card 2 -->
+<a class="flex gap-3 p-2.5 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-primary-fixed transition-colors duration-150" href="#">
+<img class="w-16 h-16 rounded-xl object-cover shrink-0" data-alt="Minimalist two-bedroom apartment interior in Binh Thanh District with large windows, neutral linen curtains, light wood dining table, and indoor plants. Soft natural morning light, clean white and warm grey palette, architectural real estate photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAz-2bI8giuS5l_4uYZjlBPP5rz_Qtz_mM0kbnAixeuQASSkLwanFprL0QQGvTrDkSgAqY-R-gt_uE0H3iH9pHqHwkkVuMFrwdWhTMHFqxOJAjLvpEcf45sE8r7e7tkXfFn7t3ol4fP7M77Tm4QjxdGSS-oOsP0x0ubgP-fpSxccaGVao9o_3V3FIn_mh7IeC-iZTFyLBa___ApwibqEerDGMjiLzxxvS7QL8ip-IMz292I77-fILpTefm3COdyww"/>
+<div class="min-w-0 flex-1">
+<div class="font-card-title text-card-title text-on-surface truncate">Saigon Pearl 2PN view sông</div>
+<div class="font-table-text text-table-text text-on-surface font-medium">17,5 triệu/tháng</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-secondary">Bình Thạnh</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[14px]" data-icon="verified">verified</span>
+                  Đã xác thực
+                </span>
+</div>
+</div>
+</a>
+</div>
+</div>
+<!-- Bottom Input -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-lowest">
+<form class="flex items-center gap-2">
+<input class="flex-1 px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-body text-body text-on-surface placeholder:text-secondary focus:outline-none focus:border-on-surface" placeholder="Nhập câu hỏi của bạn..." type="text"/>
+<button aria-label="Gửi" class="px-3 py-2 rounded-lg bg-primary-container text-on-primary flex items-center justify-center hover:bg-primary transition-colors duration-150" type="submit">
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_upward">arrow_upward</span>
+</button>
+</form>
+</div>
+</aside>
+<!-- Main Content Area (Right) -->
+<main class="flex-1 min-w-0 bg-surface-container-lowest flex flex-col">
+<!-- Soft Tint Header Band -->
+<section class="bg-primary-fixed px-8 py-6 border-b border-outline-variant">
+<div class="max-w-5xl space-y-4">
+<h1 class="font-page-title text-page-title text-on-surface">Nhà cho thuê</h1>
+<!-- Sentence Search Field -->
+<div class="flex items-center gap-3">
+<div class="flex-1 flex items-center bg-surface-container-lowest border border-outline-variant rounded-lg px-3.5 py-2.5">
+<span class="material-symbols-outlined text-secondary mr-2.5 text-[20px]" data-icon="search">search</span>
+<input class="w-full bg-transparent border-0 p-0 font-body text-body text-on-surface focus:ring-0 focus:outline-none" type="text" value="Căn hộ 2 phòng ngủ, Quận 2 hoặc Bình Thạnh, dưới 18 triệu/tháng"/>
+</div>
+<button class="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-card-title text-card-title hover:bg-primary transition-colors duration-150 shrink-0" type="button">
+              Tìm kiếm
+            </button>
+</div>
+<!-- House-type Picker -->
+<div class="flex items-center gap-3 pt-1">
+<!-- Selected: Tất cả -->
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-primary-fixed border border-primary-container text-on-primary-fixed-variant font-card-title text-card-title" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18">
+<rect height="7" rx="1" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1" width="7" x="3" y="14"></rect>
+<rect height="7" rx="1" width="7" x="14" y="14"></rect>
+</svg>
+<span>Tất cả</span>
+</button>
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body hover:bg-surface-container-low transition-colors duration-150" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18">
+<path d="M3 10.5L12 3l9 7.5"></path>
+<path d="M5 9v11h14V9"></path>
+<path d="M9.5 20v-6h5v6"></path>
+</svg>
+<span>Nhà riêng</span>
+</button>
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body hover:bg-surface-container-low transition-colors duration-150" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18">
+<rect height="18" rx="1" width="16" x="4" y="3"></rect>
+<path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"></path>
+</svg>
+<span>Căn hộ</span>
+</button>
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body hover:bg-surface-container-low transition-colors duration-150" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18">
+<rect height="13" rx="1" width="18" x="3" y="7"></rect>
+<path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+<path d="M3 12h18"></path>
+</svg>
+<span>Văn phòng</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Two-Column Filter + Results Layout -->
+<div class="px-8 py-6 flex gap-8 items-start max-w-6xl">
+<!-- Narrow Left Filter Column (~240px) -->
+<aside class="w-[240px] shrink-0 space-y-6">
+<!-- Rent Histogram & Range Slider -->
+<div class="space-y-3 pb-6 border-b border-outline-variant">
+<div class="flex items-center justify-between">
+<h3 class="font-card-title text-card-title text-on-surface">Giá thuê</h3>
+<span class="font-secondary-text text-secondary-text text-secondary">10 – 20 triệu</span>
+</div>
+<!-- Histogram Bars -->
+<div class="h-14 flex items-end gap-1 pt-2">
+<div class="flex-1 bg-surface-variant rounded-t-sm h-3"></div>
+<div class="flex-1 bg-surface-variant rounded-t-sm h-5"></div>
+<div class="flex-1 bg-primary-container rounded-t-sm h-8"></div>
+<div class="flex-1 bg-primary-container rounded-t-sm h-11"></div>
+<div class="flex-1 bg-primary-container rounded-t-sm h-12"></div>
+<div class="flex-1 bg-primary-container rounded-t-sm h-9"></div>
+<div class="flex-1 bg-primary-container rounded-t-sm h-7"></div>
+<div class="flex-1 bg-surface-variant rounded-t-sm h-5"></div>
+<div class="flex-1 bg-surface-variant rounded-t-sm h-3"></div>
+<div class="flex-1 bg-surface-variant rounded-t-sm h-2"></div>
+</div>
+<!-- Range Track -->
+<div class="relative h-1.5 bg-surface-variant rounded-lg">
+<div class="absolute left-[20%] right-[30%] h-full bg-primary-container rounded-lg"></div>
+<div class="absolute left-[20%] top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-lg bg-surface-container-lowest border-2 border-primary-container"></div>
+<div class="absolute right-[30%] top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-3.5 rounded-lg bg-surface-container-lowest border-2 border-primary-container"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-secondary pt-1">
+<span>5 triệu</span>
+<span>30+ triệu</span>
+</div>
+</div>
+<!-- Bedrooms Selector -->
+<div class="space-y-3 pb-6 border-b border-outline-variant">
+<h3 class="font-card-title text-card-title text-on-surface">Số phòng ngủ</h3>
+<div class="grid grid-cols-5 gap-2">
+<button class="py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-table-text text-table-text text-on-surface hover:bg-surface-container-low" type="button">1</button>
+<button class="py-2 rounded-lg border border-primary-container bg-primary-fixed font-card-title text-card-title text-on-primary-fixed-variant" type="button">2</button>
+<button class="py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-table-text text-table-text text-on-surface hover:bg-surface-container-low" type="button">3</button>
+<button class="py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-table-text text-table-text text-on-surface hover:bg-surface-container-low" type="button">4</button>
+<button class="py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-table-text text-table-text text-on-surface hover:bg-surface-container-low" type="button">5+</button>
+</div>
+</div>
+<!-- Districts List -->
+<div class="space-y-3">
+<h3 class="font-card-title text-card-title text-on-surface">Khu vực</h3>
+<div class="space-y-2.5">
+<label class="flex items-center justify-between cursor-pointer">
+<span class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-table-text text-table-text text-on-surface">Quận 2 (TP. Thủ Đức)</span>
+</span>
+<span class="font-secondary-text text-secondary-text text-secondary">42</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer">
+<span class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-table-text text-table-text text-on-surface">Bình Thạnh</span>
+</span>
+<span class="font-secondary-text text-secondary-text text-secondary">38</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer">
+<span class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-table-text text-table-text text-on-surface">Quận 1</span>
+</span>
+<span class="font-secondary-text text-secondary-text text-secondary">24</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer">
+<span class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-table-text text-table-text text-on-surface">Quận 7</span>
+</span>
+<span class="font-secondary-text text-secondary-text text-secondary">31</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer">
+<span class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-0" type="checkbox"/>
+<span class="font-table-text text-table-text text-on-surface">Phú Nhuận</span>
+</span>
+<span class="font-secondary-text text-secondary-text text-secondary">19</span>
+</label>
+</div>
+</div>
+</aside>
+<!-- Wide Right Results Column -->
+<div class="flex-1 min-w-0 space-y-4">
+<!-- Results Count & Sort Bar -->
+<div class="flex items-center justify-between pb-2">
+<p class="font-body text-body text-on-surface">
+<span class="font-card-title text-card-title">154</span> tin đăng phù hợp
+            </p>
+<div class="flex items-center gap-2">
+<span class="font-secondary-text text-secondary-text text-secondary">Sắp xếp:</span>
+<select class="rounded-lg border border-outline-variant bg-surface-container-lowest font-table-text text-table-text text-on-surface py-1.5 pl-3 pr-8 focus:border-on-surface focus:ring-0">
+<option>Phù hợp nhất</option>
+<option>Giá thấp đến cao</option>
+<option>Giá cao đến thấp</option>
+<option>Mới nhất</option>
+</select>
+</div>
+</div>
+<!-- Rental Card 1 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex gap-5">
+<!-- Photo Mosaic (1 large + 2 small) -->
+<div class="w-[260px] shrink-0 grid grid-cols-3 gap-1.5 h-[168px]">
+<img class="col-span-2 h-full w-full object-cover rounded-xl" data-alt="Spacious sunlit living room of a modern two-bedroom apartment in Thao Dien, Ho Chi Minh City, featuring warm oak floors, a minimalist linen sofa, and floor-to-ceiling glass doors leading to a private balcony. Crisp white and neutral palette, high-key architectural photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPsRFH3gfD2i1CgdEnC7FYz-lUek30NrGkhYhxinW5bwrKy7w4501bKuiuvqOa9sH8wr97UKEU6c2nTG0FgALmLtGWUqYKLSo7GccLWZEkYalZT0DrM935tHx2NFI_AMZ783gnuvLTzgR_tEVF_LnI9yFKIMGncne6prpyAjWO-artR9VlJufR5WVlGuwlrg8Mfw0SIIR-JHt2efl3M7ZScT6_pB3c-FJop_ZsvzNbIqyRYHRC5y2xlW96waUD8A"/>
+<div class="col-span-1 flex flex-col gap-1.5 h-full">
+<img class="h-[81px] w-full object-cover rounded-xl" data-alt="Minimalist apartment kitchen with matte white cabinetry, light stone countertop, and built-in induction stove. Bright natural light, clean flat aesthetic, architectural interior photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGDd9aJyQDnvJUSlvHeouZ3N0897GL0FptkZl0P_ffcs_c9tJuNXCTlwSqp4FVFOwlgU_IYorCEsJTrlf02piVu-H3DTBc6GVyBFtzL6HvEBhv_BQS4cP9HQKjuRyprKybprAQy_YvOgAnT-6fM6DQKamu5JyhDB653ECUUDQA6D9hgGzYqgQ6duu-ilkIJ5Dlz6Xt3SoxAFJyhANMxPADSQHXQ3Czj-9aTVPtT2mL6p5K3JbqnCPfmhcI7nt46A"/>
+<img class="h-[81px] w-full object-cover rounded-xl" data-alt="Private apartment balcony overlooking lush green tropical trees in Thao Dien, with two simple wooden chairs and a small round table. Soft morning daylight, calm architectural photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0tEwVTpVrceuke_QSrtQD0L5PbDrqPtwDxn2SQ4eocmDKlXKeDkV6LBkCQEYvtGKM7OVmVPfzBOLpq0iiHrO9xH5Y5LonYGPaRw00LKiTbY87Dis3QsyukQsNrPwJmuRI_oA7yezJyU_20Zf9dwusIkZtNJHm4_CZx0zsxAlj6Kf_SLDHLBi0cfPh9bbb5tubh9KN6XCztZXyTXHRfgzaEQ-wE7S6vX2VlSr4ngqcpmsP-tCfTRNevhKTfgE3lg"/>
+</div>
+</div>
+<!-- Card Details -->
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-baseline gap-2.5">
+<span class="font-section-title text-section-title text-on-surface">15,9 triệu/tháng</span>
+<span class="font-secondary-text text-secondary-text text-secondary">212 nghìn/m²</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[14px]" data-icon="verified">verified</span>
+                    Đã xác thực
+                  </span>
+</div>
+<h2 class="font-card-title text-card-title text-on-surface">Căn hộ 2PN ban công thoáng mát tại Thảo Điền</h2>
+<p class="font-secondary-text text-secondary-text text-secondary">Đường Xuân Thủy, Phường Thảo Điền, Quận 2, TP. HCM</p>
+<p class="font-table-text text-table-text text-on-surface pt-1">75 m² · 2 PN · 2 WC · Nội thất đầy đủ</p>
+</div>
+<div class="flex items-center gap-2.5 pt-3">
+<button class="px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-table-text text-table-text text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+                  So sánh
+                </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary-fixed font-card-title text-card-title text-on-primary-fixed-variant hover:bg-primary-fixed-dim transition-colors duration-150" type="button">
+                  Hỏi AI về tin này
+                </button>
+</div>
+</div>
+</article>
+<!-- Rental Card 2 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex gap-5">
+<div class="w-[260px] shrink-0 grid grid-cols-3 gap-1.5 h-[168px]">
+<img class="col-span-2 h-full w-full object-cover rounded-xl" data-alt="Contemporary high-rise apartment living area in Binh Thanh District with panoramic city and river views, neutral grey sofa, and clean white walls. Bright daylight, minimalist real estate photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpitKJMz0V29wK53uNEHUqrUAgkZoRwTAE7IZZku4uo0DEpqOOhDLPstzkN3NSwQx5grsC6xFXN4IN5gKT31pIa3G1DCNUJYcTQRU_7Xlr4FVyefiP6gV_IXPcw1PfUrOXFUQrwkNUt7mMXhuOCbrER6f6pvjUuKxtD5frWUhfXgHHg7Aohs5RcmkVpVk__f6uKP_dsqXIIW7gj9FZLnzFNZ6BZofCqdbDqyw6LBb328VVRO1d3cBfFJaJvF8Mew"/>
+<div class="col-span-1 flex flex-col gap-1.5 h-full">
+<img class="h-[81px] w-full object-cover rounded-xl" data-alt="Serene master bedroom with crisp white bedding, natural wood headboard, and soft sheer curtains filtering morning sunlight. Calm light-mode interior photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAT1yXySk9vICgj_23LZSehd94o640M0ei4eDggJ-G3pEQrnxkEdBY6Rz04th1gBf3PRMSvRpuFw9TIj3m_EDOTwRBzJhtPlp5U75gGbqpyrLz-vXMhk0XYpk0t4LR9A25ATamhGUHNl-5ra9Gqe4glUPNflm34l0wQvzGcm1nhftraSisPfgL09SSExK0LPUQZPsy6c6qLvYUiK2yrQylQ-mZl06QMpZT1ViU3jtZ1gnRvRp4OEfaPWF3IaolyVw"/>
+<img class="h-[81px] w-full object-cover rounded-xl" data-alt="Modern clean bathroom with white ceramic sink, frameless glass shower, and matte black fixtures. Bright even lighting, minimalist architectural photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLwghAqT5rAKmldAPJIk9hqqDwCfPsy4cE-hpAg0OmbtlU0_jMP_MEf96XHRDQyDTDSj3UXgAy8YbjUwhA4bJEf9O0MDarvU31BX18TFHEfAiCkYoy_wycIM6iFvvXSb4xKHXpRBKzmRaeEizLGI--tYIT1zKWWN-umPMmM0tLvY-M2MBxpvWktgYW2CKoEtLAYbXwIj-zyoeX2Qp5p3QTmJ9j877TkpC-354fY1EKdkRNtqflRQEd8REfesvOSw"/>
+</div>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-baseline gap-2.5">
+<span class="font-section-title text-section-title text-on-surface">17,5 triệu/tháng</span>
+<span class="font-secondary-text text-secondary-text text-secondary">208 nghìn/m²</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[14px]" data-icon="verified">verified</span>
+                    Đã xác thực
+                  </span>
+</div>
+<h2 class="font-card-title text-card-title text-on-surface">Saigon Pearl 2PN tầng cao view sông Sài Gòn</h2>
+<p class="font-secondary-text text-secondary-text text-secondary">92 Nguyễn Hữu Cảnh, Phường 22, Bình Thạnh, TP. HCM</p>
+<p class="font-table-text text-table-text text-on-surface pt-1">84 m² · 2 PN · 2 WC · Ban công rộng</p>
+</div>
+<div class="flex items-center gap-2.5 pt-3">
+<button class="px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-table-text text-table-text text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+                  So sánh
+                </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary-fixed font-card-title text-card-title text-on-primary-fixed-variant hover:bg-primary-fixed-dim transition-colors duration-150" type="button">
+                  Hỏi AI về tin này
+                </button>
+</div>
+</div>
+</article>
+<!-- Rental Card 3 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex gap-5">
+<div class="w-[260px] shrink-0 grid grid-cols-3 gap-1.5 h-[168px]">
+<img class="col-span-2 h-full w-full object-cover rounded-xl" data-alt="Open-plan apartment living and dining room in An Phu, District 2, featuring light oak dining table, minimalist pendant lamp, and wide balcony windows. High-key natural light, clean flat aesthetic, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-38wKcQIk6q1_Io0jUmVbD9pWl_oC4EYt6eUpRNfMdIMb0W6XMAGKaMLBJVAe6eHWAl2OKRu5O9629hXqALrdDUEydAu5fjLGilVPbZ6UvYMVutcIXQrp-vtNxGriLfifBBGgfBpLQIq_NbnLo3dX0hQhzAjenbAsoaTO6iVtDeIIGU8tgZapHDMe_65etRJ81jNY3HLzTXQMJPuGwn85tIgNE1vkqK-QhmyOdcdiCfGaYB-SQqXFjRqFTEeO0w"/>
+<div class="col-span-1 flex flex-col gap-1.5 h-full">
+<img class="h-[81px] w-full object-cover rounded-xl" data-alt="Compact modern apartment kitchen with white upper cabinets and warm beige backsplash. Clean architectural photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgE8rjWe-k5Z-K5KW0cinrKI98PtRByJGikgBPBK17NrF0V0OCbW219ub_FkYMKZIOiqsEwR9KCjXuOaHTxt0P8IsoTZlYgQCtVh5oGSeK4bxMlDoJrFYcmsK_vlJtS6TMMMpvLBPipuagOBizSulUe3lmo4ZaVRbdkCBJF4aIqpTVz1EFpLOAQuSNRJ3zfEPF7U4HUJXDjTLDrn7oD2mJqFUaVX94HGeHTfP-E1xudd6YLcyctRaQHr5O38-JyQ"/>
+<img class="h-[81px] w-full object-cover rounded-xl" data-alt="Modern residential apartment building exterior facade with clean geometric lines, concrete and glass balconies, and landscaped courtyard. Bright daylight, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmtkIvzhUgJN106Ngo92_bClX7fbYGB2YJlnHHkqT22lwopwiVt3Sldo6BUeiDM9MDCVOTOPI3ddZBtm94b1KVnT4L7xlcYxl9XuayNcAVCoissJOubsJOJf5etpMGLhuo3RIQNa62Ha3LHEX0HiwblbJBW5-whM07dVhFcDkhjjOw3fP03KSnx1HVzMua9bb8YpxvKF5fef845l2vuYaS65lAPUh-ah_0hMTC8qcbF2M09g4WVj6HIwkv44Pviw"/>
+</div>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-baseline gap-2.5">
+<span class="font-section-title text-section-title text-on-surface">14,2 triệu/tháng</span>
+<span class="font-secondary-text text-secondary-text text-secondary">202 nghìn/m²</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-secondary-fixed font-label-sm text-label-sm text-on-secondary-fixed">
+                    Chờ duyệt
+                  </span>
+</div>
+<h2 class="font-card-title text-card-title text-on-surface">The Sun Avenue 2PN yên tĩnh, gần trạm Metro</h2>
+<p class="font-secondary-text text-secondary-text text-secondary">28 Mai Chí Thọ, Phường An Phú, Quận 2, TP. HCM</p>
+<p class="font-table-text text-table-text text-on-surface pt-1">70 m² · 2 PN · 2 WC · Nội thất cơ bản</p>
+</div>
+<div class="flex items-center gap-2.5 pt-3">
+<button class="px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-table-text text-table-text text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+                  So sánh
+                </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary-fixed font-card-title text-card-title text-on-primary-fixed-variant hover:bg-primary-fixed-dim transition-colors duration-150" type="button">
+                  Hỏi AI về tin này
+                </button>
+</div>
+</div>
+</article>
+<!-- Rental Card 4 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex gap-5">
+<div class="w-[260px] shrink-0 grid grid-cols-3 gap-1.5 h-[168px]">
+<img class="col-span-2 h-full w-full object-cover rounded-xl" data-alt="Bright modern two-bedroom apartment in Vinhomes Central Park with light wood floors, white walls, and large windows overlooking a green urban park. Crisp architectural photography, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCuBWBpzNNNUKCJt-Ctqs9w03pse926gSPL2Hky8oYPF314_v0MA2Hf1EBmFwCDjLMw0XXK_DG9N8fxAwt78u27LGTA3KDa2Nwf8G_-tOTgrRHVyqMSKAtep-EvAaMnWgCoTXDa-ylC4eFQXCb9HAqEZ_kUfI6tQ9_CL8lmgSNC1oRoesq15jujfwSeRVS0rLp-v0TccLZML2-UVY2LPL8GqU9k2ZDSX-LpCLaTOM1NLzco9Rx3dXyoqEgH4K1Jrw"/>
+<div class="col-span-1 flex flex-col gap-1.5 h-full">
+<img class="h-[81px] w-full object-cover rounded-xl" data-alt="Minimalist guest bedroom with single wooden bed frame, white linens, and natural daylight from side window. Clean flat aesthetic, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvyMxkEeY6Aib0rc4aYyIGkTclNBpYqv2gTriiCwwNKS0Qrxbp3UtSXILFnYL3EBhl_jfhJm6HYjT87ZCjPULeHeyfxfl06oQAe5lBID1e1v5F7FARtCs1s1TjfmU_JM1NqJ0zkgerOJ8Knz7Jy8yIOPUkAJXra5jgpZNF6evlMye6c7ub_OPW0EfQupxashtHujkYnj-A9KcTYUX8j0AdsZnl7GcBov6X0LEoPRJQwCZmtRE4qTh7yXBLDC6FEQ"/>
+<img class="h-[81px] w-full object-cover rounded-xl" data-alt="Clean apartment balcony with glass railing and potted green plants overlooking a quiet neighborhood street. Soft daylight, no people." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQYL2ngIrp1tjbE1DcaWBqxboeki6C801UloTLM68XjfEJWUYuBpwKEjznmNkuiFWg1hmffKlthGZE5bIrttZcM7cleHlmXiOggncFQoFUXaHtLafC88GS7iJBMWVoTEWSbS6X10nZyGbSEFbEaT1ZIIxYR4cmWTjBWYL4E1Rkh3zBcyArj68B8yeD_eSfjKUzDsVPCxSJ27giyX8fUuSa6zVgA8w9b6EsLKcru9R9FOEDhEp_U_wZqWR3D1pjaQ"/>
+</div>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-baseline gap-2.5">
+<span class="font-section-title text-section-title text-on-surface">16,8 triệu/tháng</span>
+<span class="font-secondary-text text-secondary-text text-secondary">215 nghìn/m²</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[14px]" data-icon="verified">verified</span>
+                    Đã xác thực
+                  </span>
+</div>
+<h2 class="font-card-title text-card-title text-on-surface">Vinhomes Central Park 2PN hướng công viên</h2>
+<p class="font-secondary-text text-secondary-text text-secondary">208 Nguyễn Hữu Cảnh, Phường 22, Bình Thạnh, TP. HCM</p>
+<p class="font-table-text text-table-text text-on-surface pt-1">78 m² · 2 PN · 2 WC · Nội thất đầy đủ</p>
+</div>
+<div class="flex items-center gap-2.5 pt-3">
+<button class="px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-table-text text-table-text text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+                  So sánh
+                </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary-fixed font-card-title text-card-title text-on-primary-fixed-variant hover:bg-primary-fixed-dim transition-colors duration-150" type="button">
+                  Hỏi AI về tin này
+                </button>
+</div>
+</div>
+</article>
+</div>
+</div>
+</main>
+</div>
+</body></html>

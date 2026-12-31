@@ -27,13 +27,15 @@ public class PublicPropertyApiController {
     public ResponseEntity<?> getProperties(@ModelAttribute PropertyRequestDTO propertyRequestDTO,
                                            @RequestParam(defaultValue = "1") int page,
                                            @RequestParam(defaultValue = "6") int limit) {
-        Pageable pageable = PageRequest.of(page - 1, limit, Sort.by(Sort.Direction.DESC, "id"));
+        int safePage = Math.clamp(page, 1, 100_000);
+        int safeLimit = Math.min(Math.max(limit, 1), 200);
+        Pageable pageable = PageRequest.of(safePage - 1, safeLimit, Sort.by(Sort.Direction.DESC, "id"));
 
         propertyRequestDTO.setStatus(StatusProperty.PUBLISHED.getStatus());
         Page<PropertyDTO> propertyPage = this.propertyService.getProperties(propertyRequestDTO, pageable);
 
         Map<String, Object> pageData = new HashMap<>();
-        pageData.put("content", propertyPage.getContent());
+        pageData.put("content", propertyPage.getContent().stream().map(PublicPropertyApiController::forPublicCard).toList());
         pageData.put("currentPage", propertyPage.getNumber() + 1);
         pageData.put("totalItems", propertyPage.getTotalElements());
         pageData.put("totalPages", propertyPage.getTotalPages());
@@ -58,5 +60,17 @@ public class PublicPropertyApiController {
         responseDTO.setMessage("Success");
         responseDTO.setData(propertyDTO);
         return ResponseEntity.ok(responseDTO);
+    }
+
+    private static PropertyDTO forPublicCard(PropertyDTO property) {
+        property.setUserEmail(null);
+        property.setUserPhone(null);
+        property.setCreatedBy(null);
+        property.setModifiedBy(null);
+        property.setAssignmentIds(null);
+        property.setRejectionReason(null);
+        property.setReviewedAt(null);
+        property.setReviewedBy(null);
+        return property;
     }
 }

@@ -19,6 +19,7 @@ export function Footer() {
           </nav>
           <nav className="footer-links" aria-label="Hỗ trợ">
             <h2>Hỗ trợ</h2>
+            <Link to="/gioi-thieu">Giới thiệu</Link>
             <Link to="/faq">Câu hỏi thường gặp</Link>
             <Link to="/terms">Điều khoản sử dụng</Link>
             <Link to="/privacy">Quyền riêng tư</Link>

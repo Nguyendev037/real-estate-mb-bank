@@ -13,6 +13,7 @@ public class OtpServiceImpl implements OtpService {
 
     private static final long OTP_VALIDITY_DURATION_MS = 2 * 60 * 1000;
     private static final long RESET_TOKEN_VALIDITY_DURATION_MS = 5 * 60 * 1000;
+    private static final int MAX_OTP_ATTEMPTS = 5;
 
     private final SecureRandom secureRandom = new SecureRandom();
     private final Map<String, OtpData> otpStorage = new ConcurrentHashMap<>();
@@ -25,7 +26,7 @@ public class OtpServiceImpl implements OtpService {
         String otp = String.format("%06d", number);
         long expiryTime = System.currentTimeMillis() + OTP_VALIDITY_DURATION_MS;
 
-        otpStorage.put(normalizedKey, new OtpData(otp, targetEmail, expiryTime));
+        otpStorage.put(normalizedKey, new OtpData(otp, targetEmail, expiryTime, 0));
         return otp;
     }
 
@@ -52,6 +53,13 @@ public class OtpServiceImpl implements OtpService {
             return true;
         }
 
+        int failedAttempts = data.failedAttempts() + 1;
+        if (failedAttempts >= MAX_OTP_ATTEMPTS) {
+            otpStorage.remove(normalizedKey, data);
+        } else {
+            otpStorage.replace(normalizedKey, data,
+                    new OtpData(data.otp(), data.email(), data.expiryTime(), failedAttempts));
+        }
         return false;
     }
 
@@ -109,6 +117,6 @@ public class OtpServiceImpl implements OtpService {
         return key != null ? key.trim().toLowerCase() : "";
     }
 
-    private record OtpData(String otp, String email, long expiryTime) {}
+    private record OtpData(String otp, String email, long expiryTime, int failedAttempts) {}
     private record ResetTokenData(String token, String email, long expiryTime) {}
 }

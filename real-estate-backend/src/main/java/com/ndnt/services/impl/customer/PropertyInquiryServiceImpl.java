@@ -1,5 +1,6 @@
 package com.ndnt.services.impl.customer;
 
+import com.ndnt.model.enums.StatusProperty;
 import com.ndnt.controlleradvices.exceptions.PropertyProblem;
 import com.ndnt.model.dto.InteractionDTO;
 import com.ndnt.model.dto.UserDTO;
@@ -38,6 +39,11 @@ public class PropertyInquiryServiceImpl implements PropertyInquiryService {
         }
         if (Objects.equals(property.getUser().getId(), buyer.getId())) {
             throw PropertyProblem.invalid("propertyId", "Bạn không thể tự gửi liên hệ cho tin đăng của chính mình.");
+        }
+
+        if (!StatusProperty.PUBLISHED.getStatus().equals(property.getStatus())
+                && interactionService.getInteractionOfSender(property.getId(), buyer.getId()).isEmpty()) {
+            throw PropertyProblem.forbidden();
         }
 
         InteractionDTO dto = new InteractionDTO();

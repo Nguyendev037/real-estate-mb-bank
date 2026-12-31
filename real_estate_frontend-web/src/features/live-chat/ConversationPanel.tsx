@@ -1,3 +1,4 @@
+import { Avatar } from "../../components/ui/Avatar";
 import { SkeletonRows } from "../../components/ui/Skeleton";
 import { State } from "../../components/ui/State";
 import { CircleAlert } from "lucide-react";
@@ -16,6 +17,7 @@ interface Props {
   seller?: boolean;
   active?: boolean;
   partnerName?: string;
+  partnerAvatar?: string;
   propertyTitle?: string;
   onClose?: () => void;
 }
@@ -26,6 +28,7 @@ export function ConversationPanel({
   seller = false,
   active = true,
   partnerName,
+  partnerAvatar,
   propertyTitle,
   onClose,
 }: Props) {
@@ -58,7 +61,10 @@ export function ConversationPanel({
               Tất cả tin nhắn
             </Link>
           )}
-          <h2>{thread.context?.partnerName || partnerName || "Cuộc trò chuyện"}</h2>
+          <h2 className="conversation-person">
+            <Avatar src={thread.context?.partnerAvatar || partnerAvatar} name={thread.context?.partnerName || partnerName} size={32} />
+            {thread.context?.partnerName || partnerName || "Cuộc trò chuyện"}
+          </h2>
           {onClose ? (
             <p className="property-chat-title">{thread.context?.propertyTitle || propertyTitle}</p>
           ) : (

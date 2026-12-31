@@ -13,6 +13,8 @@ class MessageItem(BaseModel):
 class ChatRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=4000, example="Chào bạn?")
     history: Optional[List[MessageItem]] = Field(default=None, max_length=15, description="Lịch sử trò chuyện trước đó")
+    client_capabilities: list[Annotated[str, Field(max_length=40)]] = Field(
+        default_factory=list, max_length=10, description="Client hiểu được sự kiện nào: tool_events_v1, hitl_confirm_v1")
 
 
 class ChatResponse(BaseModel):

@@ -34,25 +34,12 @@
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
   min-height: var(--control-h-sm);
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-heading);
-  line-height: 1;
-  white-space: nowrap;
+  color: inherit;
 }
-.logo-mark {
-  width: 32px;
-  height: 32px;
-  color: var(--c-brand);
-}
-.logo em {
-  font-style: normal;
-  text-decoration: underline;
-  text-decoration-color: var(--c-brand);
-  text-decoration-thickness: var(--mark-w);
-  text-underline-offset: var(--mark-gap);
+.logo svg {
+  width: auto;
+  height: 34px;
 }
 
 /* Đầu trang công khai */

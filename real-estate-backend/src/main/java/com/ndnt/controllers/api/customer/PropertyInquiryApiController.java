@@ -50,8 +50,11 @@ public class PropertyInquiryApiController {
     }
 
     @PostMapping("/secure/interactions")
-    public ResponseEntity<?> addInteraction(@RequestBody InteractionDTO interactionDTO) {
-        this.interactionService.createOrUpdateInteraction(interactionDTO);
+    public ResponseEntity<?> addInteraction(@RequestBody InteractionDTO interactionDTO, Principal principal) {
+        if (principal == null || principal.getName() == null) {
+            throw com.ndnt.controlleradvices.exceptions.PropertyProblem.forbidden();
+        }
+        this.interactionService.createInteractionForUser(principal.getName(), interactionDTO);
         ResponseDTO responseDTO = new ResponseDTO();
         responseDTO.setMessage("Success");
         return ResponseEntity.ok(responseDTO);

@@ -8,7 +8,7 @@ import { PropertyImage } from "../../components/property/PropertyImage";
 import { getPropertyImages } from "../../services/images/propertyImages";
 import { sellerApi } from "../../services/api/seller/sellerApi";
 import type { Property } from "../../types";
-import { formatArea, formatDay, formatMoney, statusLabel, statusTone, formatPlace } from "../../utils/format";
+import { formatArea, formatDay, formatPrice, statusLabel, statusTone, formatPlace } from "../../utils/format";
 
 export function SellerListings({ items, refresh }: { items: Property[]; refresh: () => void }) {
   const [selected, select] = useState<Property>();
@@ -61,7 +61,7 @@ export function SellerListings({ items, refresh }: { items: Property[]; refresh:
               )}
             </div>
             <div className="seller-row-side">
-              <strong>{formatMoney(item.price)}</strong>
+              <strong>{formatPrice(item)}</strong>
               <StatusBadge
                 tone={tone}
                 icon={

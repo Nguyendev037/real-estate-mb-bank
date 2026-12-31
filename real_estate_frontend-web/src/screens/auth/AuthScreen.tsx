@@ -1,3 +1,4 @@
+import { readRole, worksInAdmin } from "../../hooks/useRole";
 import { PasswordField } from "./PasswordField";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { useEffect, useRef, useState } from "react";
@@ -114,7 +115,7 @@ function AuthForm({ mode }: { mode: "login" | "register" }) {
         await authApi.login(String(data.username), String(data.password));
         const pendingProperty = Number(search.get("saveProperty"));
         if (pendingProperty) await favoriteApi.set(pendingProperty, true);
-        navigate(search.get("returnTo") || "/");
+        navigate(search.get("returnTo") || (worksInAdmin(readRole()) ? "/admin" : "/"));
       } else {
         await authApi.register({
           fullname: String(data.fullname),

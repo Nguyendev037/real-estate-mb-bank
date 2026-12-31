@@ -20,18 +20,23 @@ body {
   line-height: var(--lh-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
   accent-color: var(--c-brand);
 }
 ::selection {
   background: var(--c-brand);
   color: var(--c-on-brand);
 }
-button,
-input,
-select,
-textarea {
+:where(button, input, select, textarea) {
   font: inherit;
   color: inherit;
+}
+strong,
+b {
+  font-weight: var(--fw-semibold);
+}
+small {
+  font-size: var(--fs-sm);
 }
 button,
 a,

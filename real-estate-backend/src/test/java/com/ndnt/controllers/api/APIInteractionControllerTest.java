@@ -24,6 +24,7 @@ import java.security.Principal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -71,15 +72,16 @@ public class APIInteractionControllerTest {
         interactionDTO.setPropertyId(1);
         interactionDTO.setSenderId(2);
 
-        doNothing().when(interactionService).createOrUpdateInteraction(any(InteractionDTO.class));
+        doNothing().when(interactionService).createInteractionForUser(eq("senderUser"), any(InteractionDTO.class));
 
         mockMvc.perform(post("/api/secure/interactions")
+                        .principal(() -> "senderUser")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(interactionDTO)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Success"));
 
-        verify(interactionService, times(1)).createOrUpdateInteraction(any(InteractionDTO.class));
+        verify(interactionService, times(1)).createInteractionForUser(eq("senderUser"), any(InteractionDTO.class));
     }
 
     @Test

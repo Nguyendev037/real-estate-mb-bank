@@ -7,6 +7,7 @@ import com.ndnt.model.entity.InteractionEntity;
 import com.ndnt.model.entity.PropertyEntity;
 import com.ndnt.model.entity.UserEntity;
 import com.ndnt.repositories.InteractionRepository;
+import com.ndnt.repositories.PropertyRepository;
 import com.ndnt.repositories.ViewingAppointmentRepository;
 import com.ndnt.converter.ViewingAppointmentConverter;
 import com.ndnt.model.dto.ViewingAppointmentDTO;
@@ -30,30 +31,66 @@ public class ChatMessagingServiceImpl implements ChatMessagingService {
     private final UserService userService;
     private final ViewingAppointmentRepository appointments;
     private final ViewingAppointmentConverter appointmentConverter;
+    private final PropertyRepository propertyRepository;
 
     @Override
-    public void dispatchChatMessage(ChatMessageDTO messageDTO) {
-        if (messageDTO.getPropertyId() != null) {
-            messagingTemplate.convertAndSend("/topic/chat/" + messageDTO.getPropertyId(), messageDTO);
+    @Transactional(readOnly = true)
+    public void dispatchChatMessage(String username, ChatMessageDTO messageDTO) {
+        ChatMessageDTO normalized = authorizeAndNormalize(username, messageDTO);
+        if (normalized.getPropertyId() != null) {
+            messagingTemplate.convertAndSend("/topic/chat/" + normalized.getPropertyId(), normalized);
         }
-        if (messageDTO.getReceiverId() != null) {
-            messagingTemplate.convertAndSend("/topic/user/" + messageDTO.getReceiverId(), messageDTO);
+        if (normalized.getReceiverId() != null) {
+            messagingTemplate.convertAndSend("/topic/user/" + normalized.getReceiverId(), normalized);
             messagingTemplate.convertAndSendToUser(
-                    String.valueOf(messageDTO.getReceiverId()),
+                    String.valueOf(normalized.getReceiverId()),
                     "/queue/messages",
-                    messageDTO
+                    normalized
             );
         }
     }
 
     @Override
-    public void dispatchAcceptance(ChatMessageDTO messageDTO) {
-        if (messageDTO.getPropertyId() != null) {
-            messagingTemplate.convertAndSend("/topic/chat/" + messageDTO.getPropertyId(), messageDTO);
+    @Transactional(readOnly = true)
+    public void dispatchAcceptance(String username, ChatMessageDTO messageDTO) {
+        ChatMessageDTO normalized = authorizeAndNormalize(username, messageDTO);
+        if (normalized.getPropertyId() != null) {
+            messagingTemplate.convertAndSend("/topic/chat/" + normalized.getPropertyId(), normalized);
         }
-        if (messageDTO.getReceiverId() != null) {
-            messagingTemplate.convertAndSend("/topic/user/" + messageDTO.getReceiverId(), messageDTO);
+        if (normalized.getReceiverId() != null) {
+            messagingTemplate.convertAndSend("/topic/user/" + normalized.getReceiverId(), normalized);
         }
+    }
+
+    private ChatMessageDTO authorizeAndNormalize(String username, ChatMessageDTO messageDTO) {
+        UserDTO current = requireUser(username);
+        if (messageDTO == null || messageDTO.getPropertyId() == null) {
+            throw PropertyProblem.invalid("propertyId", "Thiếu mã bất động sản.");
+        }
+        PropertyEntity property = propertyRepository.findById(messageDTO.getPropertyId())
+                .orElseThrow(PropertyProblem::missing);
+        if (property.getUser() == null || property.getUser().getId() == null) {
+            throw PropertyProblem.missing();
+        }
+        Integer ownerId = property.getUser().getId();
+        Integer receiverId;
+        if (current.getId().equals(ownerId)) {
+            Integer partnerId = messageDTO.getReceiverId() != null && !messageDTO.getReceiverId().equals(current.getId())
+                    ? messageDTO.getReceiverId()
+                    : (messageDTO.getSenderId() != null && !messageDTO.getSenderId().equals(current.getId())
+                    ? messageDTO.getSenderId() : null);
+            if (partnerId == null) {
+                throw PropertyProblem.invalid("receiverId", "Không xác định được người nhận.");
+            }
+            receiverId = partnerId;
+        } else {
+            receiverId = ownerId;
+        }
+        messageDTO.setSenderId(current.getId());
+        messageDTO.setSenderName(current.getFullname() != null && !current.getFullname().isBlank()
+                ? current.getFullname() : current.getUsername());
+        messageDTO.setReceiverId(receiverId);
+        return messageDTO;
     }
 
     @Override
